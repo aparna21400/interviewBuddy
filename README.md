@@ -78,7 +78,7 @@ Express.js – Backend framework for handling APIs
 
 MongoDB – NoSQL database for storing user expenses and income data
 
-Tools & Platforms
+**Tools & Platforms**
 
 Git & GitHub – Version control and collaboration
 

@@ -24,22 +24,6 @@ Thumbs.db
 .settings/
 
 # ========================
-# ☕ Java / Spring Boot
-# ========================
-target/
-*.class
-*.jar
-*.war
-*.ear
-# Maven
-.mvn/
-mvnw
-mvnw.cmd
-# Gradle
-.gradle/
-build/
-
-# ========================
 # 🟢 Node.js (React, Express, Etc)
 # ========================
 node_modules/
@@ -58,20 +42,6 @@ out/
 build/
 dist/
 
-# ========================
-# 🅰️ Angular
-# ========================
-.angular/
-# Angular default build output
-dist/
-
-# ========================
-# 🐍 Python / Django / Flask
-# ========================
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[cod]
-*$py.class
 
 # Virtual Environments
 venv/
