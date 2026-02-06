@@ -1,9 +1,9 @@
-# 💰 Project Name: Expense Tracker & Analytics Dashboard  
-### Team ID: TriCore
+# 💰 Project Name: InterviewBuddy – Peer-to-Peer Interview Practice Platform  
+### Team ID: Team - 03
 
 ## 🏢 Corporate Simulation Guidelines  
 **Approved by:** Prof. Anushrav Mudgal  
-**Objective:** To develop a production-grade Expense Tracking application using industry-standard **Agile**, **GitHub Flow**, and **clean architecture practices**.
+**Objective:** To develop a production-grade peer-to-peer interview practice platform using Agile methodology, GitHub Flow, clean architecture, and scalable system design.
 
 ---
 
@@ -22,34 +22,43 @@
 
 ## 🛠 Project Overview
 
-The **Expense Tracker** is a full-stack web application that allows users to:
-- Register and authenticate securely
-- Track personal expenses
-- View spending insights via charts and analytics
-- Filter expenses by date and category
-- Visualize data using dashboards (Pie / Bar Charts)
+InterviewBuddy is a peer-to-peer technical interview practice platform designed to help students improve interview skills through reciprocal mock interviews.
 
-The project is built following **real-world corporate development practices**.
+Instead of paying ₹2,000–₹5,000 per mock interview, students can practice for free by interviewing peers and earning credits.
+
+🎯 Core Idea
+
+Give 1 interview → Earn 1 credit → Use it to get interviewed.
+
+The platform ensures fair exchange, structured feedback, smart matching, and skill improvement analytics.
 
 ---
 
 ## 🧩 Core Modules
 
 ### 🔐 Authentication Module
-- User Signup & Login
+- Google OAuth login
 - JWT-based authentication
-- Protected routes for dashboard access
+- User profile creation
 
-### 📊 Dashboard & Analytics Module
-- Overview cards (Total Expense, Category-wise spend)
-- Interactive charts (Pie / Bar)
-- Filter support (Date / Category)
+### 👤 User Profile Module
+- Skills you can interview in
+- Skills you want to practice
+- Availability scheduling
+- Credit balance tracking
+- Rating and feedback history
 
-### 🗄 Database Module
-- User Schema
-- Expense Schema
-- Indexed fields for optimized queries
+### 🤝 Smart Matching Module
+- Reciprocal skill compatibility
+- Availability overlap
+- Experience level similarity
+- Rating threshold (>3.5)
 
+### 📅 Scheduling Module
+- Calendar integration
+- Google Meet link generation
+- Interview booking
+- Email notifications
 ---
 
 ## 🛠 Project Management (The "Top View")
@@ -76,7 +85,7 @@ Node.js – Server-side runtime environment
 
 Express.js – Backend framework for handling APIs
 
-MongoDB – NoSQL database for storing user expenses and income data
+MySQL – RDBMS database for storing user's data 
 
 **Tools & Platforms**
 
@@ -84,16 +93,39 @@ Git & GitHub – Version control and collaboration
 
 VS Code – Code editor
 
+Postman - API testing
+
 ## ✨ Features 
 
-Add income and expense entries
+Peer-to-peer mock interview system
 
-Categorize expenses
+Credit-based economy
 
-View total income and total expenses
+Smart matching algorithm
 
-Track balance dynamically
+Interview scheduling system
 
-Responsive design for mobile and desktop
+Feedback and rating system
 
-User-friendly interface
+Analytics dashboard
+
+Secure authentication
+
+Real-time notifications
+
+
+### 📈 Future Enhancements
+
+AI Interview Simulator
+
+Expert Interview Marketplace
+
+Mobile Applications (iOS & Android)
+
+Video recording and analysis
+
+Skill gap analytics
+
+Gamification (badges, leaderboards)
+
+College placement integrations
