@@ -1,5 +1,5 @@
 # 💰 Project Name: Expense Tracker & Analytics Dashboard  
-### Team ID: Group-05
+### Team ID: TriCore
 
 ## 🏢 Corporate Simulation Guidelines  
 **Approved by:** Prof. Anushrav Mudgal  
@@ -16,7 +16,7 @@
 | **Frontend Developer** | Ananya | @ananya | UI Development & API Integration |
 | **Database Developer** | Ayush | @ayush | Database Schema, Data Modeling |
 | **Documentation & Presentation** | Divya | @divya | PPT, Architecture Diagrams |
-| **Documentation Support** | Ayaz | @ayaz | Module Documentation |
+| **Documentation Support / QA** | Ayaz | @ayaz | Module Documentation/Testing |
 
 ---
 
@@ -56,26 +56,44 @@ The project is built following **real-world corporate development practices**.
 
 We use **GitHub Projects** for task tracking.
 
-**Golden Rule:**  
-> *If a task is not on the Board, it does not exist.*
+## 🛠️ Tech Stack 
 
-### Board Columns
-1. **Backlog** – Planned features  
-2. **Todo** – Current sprint tasks  
-3. **In Progress** – Actively developed  
-4. **In Review** – PR raised, pending review  
-5. **Done** – Merged & tested  
+**Frontend**
 
----
+HTML5 – Structure of the application
 
-## ⚙️ Development Workflow (Git Flow)
+CSS3 – Styling and layout
 
-We strictly follow **Branch Protection Rules**.  
-🚫 **Direct commits to `main` are forbidden**.
+Bootstrap – Responsive UI components
 
-### Branch Strategy
-- `main` → Production-ready code (protected)
-- `dev` → Integration branch
-- `feature/<feature-name>` → Individual features
+JavaScript – Core logic and functionality
 
-**Example:**
+React.js – Component-based UI and state management
+
+**Backend**
+
+Node.js – Server-side runtime environment
+
+Express.js – Backend framework for handling APIs
+
+MongoDB – NoSQL database for storing user expenses and income data
+
+Tools & Platforms
+
+Git & GitHub – Version control and collaboration
+
+VS Code – Code editor
+
+## ✨ Features 
+
+Add income and expense entries
+
+Categorize expenses
+
+View total income and total expenses
+
+Track balance dynamically
+
+Responsive design for mobile and desktop
+
+User-friendly interface
