@@ -1,8 +1,8 @@
-import express from "express";
-import { getUsers } from "../Controllers/userCon.js";
+// import express from "express";
+// import { getUsers } from "../Controllers/userCon.js";
 
-const router = express.Router();
+// const router = express.Router();
 
-router.get("/", getUsers);
+// router.get("/", getUsers);
 
-export default router;
+// export default router;

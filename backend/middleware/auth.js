@@ -1,21 +1,27 @@
-import jwt from "jsonwebtoken";
-import User from "../models/user.js";
+import auth from '../config/firebase.js';
 
-export const protect = async (req, res, next) => {
-    try {
-        const token = req.cookies?.token;
+const verifyToken = async (req, res, next) => {
+  try {
+    const token = req.headers.authorization?.split(' ')[1];
 
-        if (!token) {
-            return res.status(401).json({
-                message: "not authorized, no token"
-            });
-        }
-
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        req.user = await User.findById(decoded.id).select("-password");
-
-        next();
-    } catch (error) {
-        res.status(401).json({ message: "Not authorized" });
+    if (!token) {
+      return res.status(401).json({ 
+        success: false, 
+        error: 'Token nahi hai' 
+      });
     }
+
+    const decodedToken = await auth.verifyIdToken(token);
+    req.user = decodedToken;
+    next();
+
+  } catch (error) {
+    console.error('Token verification error:', error);
+    return res.status(401).json({ 
+      success: false, 
+      error: 'Invalid token' 
+    });
+  }
 };
+
+export default verifyToken;

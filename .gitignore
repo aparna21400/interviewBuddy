@@ -62,3 +62,4 @@ build/
 # ========================
 # Only ignore docker-compose override (local dev settings)
 docker-compose.override.yml
+backend/Servicekey.json
