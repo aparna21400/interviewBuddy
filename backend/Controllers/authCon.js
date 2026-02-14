@@ -3,6 +3,8 @@ import db from '../config/database.js';
 
 // Registration
 export const register = async (req, res) => {
+  console.log("🔥 REGISTER ROUTE HIT");
+
   try {
     const { email, displayName } = req.body;
     const token = req.headers.authorization?.split(' ')[1];

@@ -13,29 +13,12 @@ const PORT = process.env.PORT || 5000;
 
 // middlewares
 app.use(cors({
-  origin: "http://localhost:5000",
+  origin: "http://localhost:5173", //react file connection
   credentials: true
 }));
 
 app.use(express.json());
 app.use(cookieParser());
-
-import path from "path";
-import { fileURLToPath } from "url";
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-// Serve static files (HTML, CSS, JS)
-app.use(express.static(path.join(__dirname, "public")));
-
-// Routes to serve pages
-app.get("/login", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "login.html"));
-});
-
-app.get("/register", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "register.html"));
-});
-
 
 // routes
 app.use("/api/auth", authRoute);
