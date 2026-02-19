@@ -1,5 +1,5 @@
 import auth from '../config/firebase.js';
-import db from '../config/database.js';
+import db from '../config/mysql.js';
 
 // Registration
 export const register = async (req, res) => {

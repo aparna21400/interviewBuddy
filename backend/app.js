@@ -3,9 +3,8 @@ import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import admin from './config/firebase.js';
-import db from "./config/database.js";
+import db from "./config/mysql.js";
 import authRoute from "./routes/authRoute.js";
-
 dotenv.config();
 
 const app = express();
