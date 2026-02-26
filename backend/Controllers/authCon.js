@@ -45,7 +45,7 @@ export const login = async (req, res) => {
     const token = req.headers.authorization?.split(' ')[1];
 
     if (!token) {
-      return res.status(401).json({ success: false, error: 'Token nahi hai' });
+      return res.status(401).json({ success: false, error: 'Token not found' });
     }
 
     // Token verify karo
@@ -74,79 +74,3 @@ export const login = async (req, res) => {
   }
 };
 
-// Verify Token
-export const verifyToken = async (req, res) => {
-  try {
-    const token = req.headers.authorization?.split(' ')[1];
-
-    if (!token) {
-      return res.status(401).json({ success: false, error: 'Token nahi hai' });
-    }
-
-    const decodedToken = await auth.verifyIdToken(token);
-
-    const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [decodedToken.email]);
-
-    res.json({
-      success: true,
-      user: {
-        uid: decodedToken.uid,
-        email: decodedToken.email,
-        name: rows[0]?.name || '',
-        id: rows[0]?.id || null
-      }
-    });
-
-  } catch (error) {
-    res.status(401).json({ success: false, error: 'Invalid token' });
-  }
-};
-
-// Get Profile
-export const getProfile = async (req, res) => {
-  try {
-    const email = req.user.email;
-
-    const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
-
-    if (rows.length === 0) {
-      return res.status(404).json({ success: false, error: 'User profile nahi mila' });
-    }
-
-    res.json({ success: true, user: rows[0] });
-
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
-};
-
-// Update Profile
-export const updateProfile = async (req, res) => {
-  try {
-    const email = req.user.email;
-    const { name } = req.body;
-
-    await db.query('UPDATE users SET name = ? WHERE email = ?', [name || '', email]);
-
-    res.json({ success: true, message: 'Profile successfully update ho gaya' });
-
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
-};
-
-// Delete Account
-export const deleteAccount = async (req, res) => {
-  try {
-    const uid = req.user.uid;
-    const email = req.user.email;
-
-    await auth.deleteUser(uid);
-    await db.query('DELETE FROM users WHERE email = ?', [email]);
-
-    res.json({ success: true, message: 'Account successfully delete ho gaya' });
-
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
-};
