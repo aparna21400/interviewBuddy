@@ -1,8 +1,12 @@
-// import express from "express";
-// import { getUsers } from "../Controllers/userCon.js";
+import express from 'express';
+import * as userCon from '../Controllers/userCon.js';
+import verifyToken from '../middleware/auth.js';
 
-// const router = express.Router();
+const router = express.Router();
 
-// router.get("/", getUsers);
+// Protected Routes
+router.get('/profile', verifyToken, userCon.getProfile);
+router.put('/profile', verifyToken, userCon.updateProfile);
+router.delete('/profile', verifyToken, userCon.deleteAccount);
 
-// export default router;
+export default router; 

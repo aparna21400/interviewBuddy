@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import admin from './config/firebase.js';
 import db from "./config/mysql.js";
 import authRoute from "./routes/authRoute.js";
+import userRoute from "./routes/userRoute.js";
 dotenv.config();
 
 const app = express();
@@ -21,6 +22,7 @@ app.use(cookieParser());
 
 // routes
 app.use("/api/auth", authRoute);
+app.use("/api/users", userRoute);
 
 app.get("/", async (req, res) => {
   try {
