@@ -1,48 +1,49 @@
-import { useState } from "react";
-import AuthModal from "./AuthModal";
+import React from "react";
 
-export default function Hero() {
-  const [showAuth, setShowAuth] = useState(false);
-
+const Hero = ({ onOpenAuth }) => {
   return (
-    <>
-      <section
-        className={`relative min-h-[80vh] flex items-center justify-center transition ${
-          showAuth ? "blur-sm pointer-events-none" : ""
-        }`}
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-red-900/40 via-black to-purple-900/40"></div>
+    <section className="relative pt-32 pb-28 text-center px-6 overflow-hidden bg-black">
 
-        <div className="relative z-10 max-w-5xl mx-auto text-center px-6">
-          <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-            Master Your{" "}
-            <span className="text-red-500">Interview Skills</span>
-          </h1>
+      {/* Background Gradient */}
+      <div className="absolute inset-0 bg-gradient-to-br from-red-900/40 via-black to-purple-900/40"></div>
 
-          <p className="text-white/70 max-w-2xl mx-auto mb-10 text-lg">
-            Practice mock interviews with peers through our reciprocal
-            credit-based platform.
-          </p>
+      {/* Content Wrapper (IMPORTANT z-10 added) */}
+      <div className="relative z-10 max-w-4xl mx-auto">
 
-          <div className="flex justify-center gap-4">
-            <button
-              onClick={() => setShowAuth(true)}
-              className="bg-red-600 hover:bg-red-700 px-8 py-3 rounded-lg font-medium transition"
-            >
-              Get Started
-            </button>
+        {/* Heading */}
+        <h1 className="text-4xl md:text-6xl font-extrabold leading-tight mb-6">
+          <span className="bg-gradient-to-r from-red-400 via-pink-500 to-purple-500 bg-clip-text text-transparent">
+            Master Your Interview Skills
+          </span>
+        </h1>
 
-            <button
-              onClick={() => setShowAuth(true)}
-              className="bg-white/10 hover:bg-white/20 px-8 py-3 rounded-lg font-medium transition"
-            >
-              Sign In
-            </button>
-          </div>
+        {/* Subtext */}
+        <p className="text-gray-300 text-lg md:text-xl mb-10 leading-relaxed">
+          Practice mock interviews with peers through our reciprocal
+          credit-based platform. Give interviews, earn credits, and level up your skills.
+        </p>
+
+        {/* Buttons */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+
+          <button
+            className="bg-red-600 hover:bg-red-700 transition-all px-8 py-3 rounded-lg font-semibold text-white shadow-lg"
+          >
+            Get Started Free
+          </button>
+
+          <button
+            onClick={() => onOpenAuth("login")}
+            className="bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 transition-all px-8 py-3 rounded-lg font-semibold text-white"
+          >
+            Sign In
+          </button>
+
         </div>
-      </section>
 
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
-    </>
+      </div>
+    </section>
   );
-}
+};
+
+export default Hero;

@@ -1,50 +1,33 @@
-import {
-  Video,
-  BarChart3,
-  Shield,
-  Users,
-  Star,
-  Calendar,
-  CalendarCheck,
-  UserCheck,
-  Award,
-} from "lucide-react";
+import React from 'react';
+import { Video, LineChart, ShieldCheck, Users, Star, Calendar } from 'lucide-react';
 
-export default function Features() {
+const FeatureCard = ({ icon: Icon, title, desc }) => (
+  <div className="bg-[#121212] p-6 rounded-xl border border-zinc-800/50 hover:bg-zinc-800/40 transition-all group">
+    <Icon className="text-purple-500 mb-4 group-hover:scale-110 transition-transform" size={24} />
+    <h3 className="text-lg font-bold text-white mb-2">{title}</h3>
+    <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
+  </div>
+);
+
+const Features = () => {
+  const features = [
+    { icon: Video, title: "Google Meet Integration", desc: "Seamless video interviews with auto-generated meeting links" },
+    { icon: LineChart, title: "Performance Analytics", desc: "Track your ratings and improvement over time" },
+    { icon: ShieldCheck, title: "Credit System", desc: "Fair reciprocal system ensures everyone contributes" },
+    { icon: Users, title: "Smart Matching", desc: "Algorithm matches based on skills and availability" },
+    { icon: Star, title: "Rating System", desc: "Build your reputation with 5-star ratings" },
+    { icon: Calendar, title: "Flexible Scheduling", desc: "Set your availability and get matched automatically" },
+  ];
+
   return (
-    <>
-      {/* How It Works */}
-      <section className="py-20 px-6">
-        <h2 className="text-3xl font-semibold text-center mb-12">How It Works</h2>
-        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          <InfoCard icon={<CalendarCheck />} title="Request Interview" desc="Select your domain and preferred time slot. Our smart matching algorithm finds the perfect interviewer for you." />
-          <InfoCard icon={<UserCheck />} title="Conduct Interviews" desc="Give interviews to peers in your areas of expertise. Earn credits and sharpen your own skills." />
-          <InfoCard icon={<Award />} title="Get Feedback" desc="Receive detailed feedback on technical skills, communication, and problem-solving." />
+    <section className="py-24 px-6">
+      <div className="max-w-7xl mx-auto">
+        <h2 className="text-4xl font-bold text-white text-center mb-16">Key Features</h2>
+        <div className="grid md:grid-cols-3 gap-6">
+          {features.map((f, i) => <FeatureCard key={i} {...f} />)}
         </div>
-      </section>
-
-      {/* Key Features */}
-      <section className="py-20 px-6 bg-black">
-        <h2 className="text-3xl font-semibold text-center mb-12">Key Features</h2>
-        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          <InfoCard icon={<Video />} title="Google Meet Integration" desc="Auto-generated meeting links for seamless interviews." />
-          <InfoCard icon={<BarChart3 />} title="Performance Analytics" desc="Track ratings and improvement over time." />
-          <InfoCard icon={<Shield />} title="Credit System" desc="Fair reciprocal system ensures everyone contributes." />
-          <InfoCard icon={<Users />} title="Smart Matching" desc="Matches users based on skills and availability." />
-          <InfoCard icon={<Star />} title="Rating System" desc="Build your reputation with 5-star ratings." />
-          <InfoCard icon={<Calendar />} title="Flexible Scheduling" desc="Set availability and get matched automatically." />
-        </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
-}
-
-function InfoCard({ icon, title, desc }) {
-  return (
-    <div className="bg-white/5 border border-white/10 rounded-xl p-6 hover:bg-white/10 transition">
-      <div className="text-purple-400 mb-4">{icon}</div>
-      <h3 className="text-lg font-semibold mb-2">{title}</h3>
-      <p className="text-white/60 text-sm">{desc}</p>
-    </div>
-  );
-}
+};
+export default Features;
