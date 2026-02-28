@@ -6,6 +6,9 @@ import admin from './config/firebase.js';
 import db from "./config/mysql.js";
 import authRoute from "./routes/authRoute.js";
 import userRoute from "./routes/userRoute.js";
+import interviewRoute from "./routes/interviewRoute.js";
+import scheduleRoute from "./routes/scheduleRoute.js"
+import matchRoute from "./routes/matchRoute.js";
 dotenv.config();
 
 const app = express();
@@ -23,6 +26,9 @@ app.use(cookieParser());
 // routes
 app.use("/api/auth", authRoute);
 app.use("/api/users", userRoute);
+app.use("/api/interviews", interviewRoute);
+app.use("/api", scheduleRoute);
+app.use("/api/match", matchRoute);
 
 app.get("/", async (req, res) => {
   try {

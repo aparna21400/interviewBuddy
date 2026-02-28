@@ -1,28 +1,26 @@
 import express from 'express';
-import { authRequired } from '../middleware/auth.js';
 import {
   requestInterview,
   getMyInterviews,
   getInterviewById,
   updateInterviewStatus,
-  submitFeedback,
 } from '../Controllers/interviewCon.js';
 
-const router = express.Router();
+import verifyToken from '../middleware/auth.js';
 
-// Request a new interview (auto-matches interviewer)
-router.post('/request', authRequired, requestInterview);
+const router = express.Router();
+router.use(verifyToken);
+// Request a new interview 
+router.post('/request', requestInterview);
 
 // Get all interviews for logged-in user
-router.get('/mine', authRequired, getMyInterviews);
+router.get('/mine', getMyInterviews);
 
 // Get a single interview by ID
-router.get('/:id', authRequired, getInterviewById);
+router.get('/:id', getInterviewById);
 
 // Accept / reject / cancel / complete an interview
-router.patch('/:id/status', authRequired, updateInterviewStatus);
+router.patch('/:id/status', updateInterviewStatus);
 
-// Submit feedback after interview
-router.post('/:id/feedback', authRequired, submitFeedback);
 
 export default router;
