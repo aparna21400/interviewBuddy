@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 
 export default function AuthModal({ mode, closeModal, switchMode }) {
-  if (!mode) return null; // 🔥 prevents auto rendering
+  if (!mode) return null; //prevents auto rendering
 
   const isLogin = mode === "login";
 

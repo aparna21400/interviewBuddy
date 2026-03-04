@@ -1,18 +1,25 @@
-export default function CTA() {
+import React from 'react';
+
+const CTA = ({ onOpenAuth }) => {
   return (
-    <section className="py-24 px-6 relative">
-      <div className="absolute inset-0 bg-gradient-to-br from-red-900/40 via-black to-purple-900/40" />
-      <div className="relative z-10 text-center max-w-3xl mx-auto">
-        <h2 className="text-4xl font-bold mb-4">
+    <section className="py-24 px-6 relative overflow-hidden border-t border-zinc-800">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-gradient-to-t from-red-900/10 to-transparent pointer-events-none" />
+      <div className="max-w-4xl mx-auto text-center relative z-10">
+        <h2 className="text-4xl md:text-5xl font-bold text-white mb-4 tracking-tight">
           Ready to Level Up Your Interview Skills?
         </h2>
-        <p className="text-white/70 mb-8">
-          Join hundreds of students practicing interviews and building confidence
+        <p className="text-gray-400 mb-10 text-lg md:text-xl font-medium">
+          Join hundreds of students practicing interviews and building confidence.
         </p>
-        <button className="bg-red-600 hover:bg-red-700 px-8 py-3 rounded-lg font-medium">
+        <button 
+          onClick={() => onOpenAuth('register')}
+          className="bg-red-600 hover:bg-red-700 text-white px-10 py-4 rounded-xl font-bold text-lg transition-all shadow-xl shadow-red-900/20 active:scale-95"
+        >
           Start Practicing Today
         </button>
       </div>
     </section>
   );
-}
+};
+
+export default CTA;
