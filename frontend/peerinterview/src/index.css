@@ -78,3 +78,10 @@ button, a {
 .animate-slideUp {
   animation: slideUpFade 0.35s ease-out forwards;
 }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

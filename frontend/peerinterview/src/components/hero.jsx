@@ -1,13 +1,16 @@
 import React from "react";
+import { useNavigate } from "react-router-dom"; // Step 1: Import the hook
 
 const Hero = ({ onOpenAuth }) => {
+  const navigate = useNavigate(); // Step 2: Initialize navigate
+
   return (
     <section className="relative pt-32 pb-28 text-center px-6 overflow-hidden bg-black">
 
       {/* Background Gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-red-900/40 via-black to-purple-900/40"></div>
 
-      {/* Content Wrapper (IMPORTANT z-10 added) */}
+      {/* Content Wrapper */}
       <div className="relative z-10 max-w-4xl mx-auto">
 
         {/* Heading */}
@@ -26,6 +29,7 @@ const Hero = ({ onOpenAuth }) => {
         {/* Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
 
+          {/* Step 3: Add the onClick handler to redirect */}
           <button
             className="bg-red-600 hover:bg-red-700 transition-all px-8 py-3 rounded-lg font-semibold text-white shadow-lg"
           >
@@ -40,7 +44,6 @@ const Hero = ({ onOpenAuth }) => {
           </button>
 
         </div>
-
       </div>
     </section>
   );
