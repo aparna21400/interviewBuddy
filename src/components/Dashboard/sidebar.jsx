@@ -56,7 +56,7 @@ const Sidebar = ({ user }) => {
 
           </div>
 
-          InterviewBuddy
+          PeerInterview
 
         </div>
 
