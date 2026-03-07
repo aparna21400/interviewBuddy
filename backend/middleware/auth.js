@@ -1,27 +1,35 @@
-import auth from '../config/firebase.js';
+import admin from '../config/firebase.js';
+import db from '../config/mysql.js';
 
-const verifyToken = async (req, res, next) => {
+export const verifyToken = async (req, res, next) => {
   try {
-    const token = req.headers.authorization?.split(' ')[1];
+    const authHeader = req.headers.authorization;
 
-    if (!token) {
-      return res.status(401).json({ 
-        success: false, 
-        error: 'Token nahi hai' 
-      });
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ error: 'No token provided' });
     }
 
-    const decodedToken = await auth.verifyIdToken(token);
-    req.user = decodedToken;
-    next();
+    const token = authHeader.split(' ')[1];
+    const decodedToken = await admin.auth().verifyIdToken(token);
 
+    const [users] = await db.query(
+      `SELECT id FROM users WHERE firebase_uid = ?`,
+      [decodedToken.uid]
+    );
+
+    if (users.length === 0) {
+      return res.status(404).json({ error: 'User not found in DB' });
+    }
+
+    req.user = {
+      id: users[0].id,
+      firebase_uid: decodedToken.uid
+    };
+
+    next();
   } catch (error) {
-    console.error('Token verification error:', error);
-    return res.status(401).json({ 
-      success: false, 
-      error: 'Invalid token' 
-    });
+    console.error(error);
+    return res.status(401).json({ error: 'Invalid token' });
   }
 };
-
 export default verifyToken;

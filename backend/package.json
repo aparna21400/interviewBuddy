@@ -1,7 +1,6 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "",
   "main": "app.js",
   "type": "module",
   "scripts": {
@@ -13,20 +12,23 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "6th-sem-major-project-submission-tricore": "file:..",
     "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
-    "dotenv": "^17.2.4",
+    "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "firebase": "^12.9.0",
     "firebase-admin": "^13.7.0",
     "jsonwebtoken": "^9.0.3",
     "jwt-decode": "^4.0.0",
-    "mongoose": "^9.1.5",
-    "mysql2": "^3.16.3",
-    "nodemailer": "^7.0.13"
+    "mongoose": "^9.2.1",
+    "mysql2": "^3.17.1",
+    "nodemailer": "^7.0.13",
+    "task-master-ai": "^0.43.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.11"
-  }
+  },
+  "description": ""
 }
