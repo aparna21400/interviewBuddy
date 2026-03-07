@@ -1,0 +1,203 @@
+import db from '../config/mysql.js';
+
+
+const cleanupExpiredInterviews = async (userId) => {
+  await db.query(
+    `UPDATE interviews
+     SET status = 'cancelled'
+     WHERE 
+       (requester_id = ? OR interviewer_id = ?)
+       AND status IN ('requested', 'accepted', 'scheduled')
+       AND scheduled_time IS NOT NULL
+       AND scheduled_time < DATE_SUB(NOW(), INTERVAL 30 MINUTE)`,
+    [userId, userId]
+  );
+};
+
+// CREATE AN INTERVIEW
+export const requestInterview = async (req, res) => {
+  const requester_id = req.user.id;
+  const { skill_id, level, preferred_time } = req.body;
+
+  if (!skill_id || !level) {
+    return res.status(400).json({ error: 'skill_id and level are required' });
+  }
+
+  if (!validateInterviewLevel(level)) {
+    return res.status(400).json({ error: 'Invalid interview level' });
+  }
+
+  try {
+    const [interviewers] = await db.query(
+      `SELECT u.id 
+   FROM users u
+   JOIN user_skills us ON u.id = us.user_id
+   JOIN skills s ON us.skill_id = s.id
+   WHERE s.id = ?
+     AND us.level = 'can_interview'
+     AND u.id != ?
+   ORDER BY u.rating DESC
+   LIMIT 1`,
+      [skill_id, requester_id]
+    );
+
+    if (interviewers.length === 0) {
+      return res.status(400).json({ error: 'No suitable interviewer found' });
+    }
+
+    const interviewer_id = interviewers[0].id;
+
+    const [result] = await db.query(
+      `INSERT INTO interviews
+       (requester_id, interviewer_id, skill, level, status, scheduled_time)
+       VALUES (?, ?, ?, ?, 'requested', ?)`,
+      [requester_id, interviewer_id, skill_id, level, preferred_time || null]
+    );
+
+    res.status(201).json({
+      success: true,
+      interview_id: result.insertId
+    });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to request interview' });
+  }
+};
+
+// get
+export const getMyInterviews = async (req, res) => {
+  const user_id = req.user.db_id;
+
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+  const offset = (page - 1) * limit;
+
+  try {
+    await cleanupExpiredInterviews(user_id);
+
+    const [[countResult]] = await db.query(
+      `SELECT COUNT(*) AS total
+       FROM interviews
+       WHERE requester_id = ? OR interviewer_id = ?`,
+      [user_id, user_id]
+    );
+
+    const total = countResult.total;
+    const totalPages = Math.ceil(total / limit);
+
+    const [interviews] = await db.query(
+      `SELECT i.*,
+              u1.name AS requester_name,
+              u2.name AS interviewer_name
+       FROM interviews i
+       JOIN users u1 ON i.requester_id = u1.id
+       JOIN users u2 ON i.interviewer_id = u2.id
+       WHERE i.requester_id = ? OR i.interviewer_id = ?
+       ORDER BY i.created_at DESC
+       LIMIT ? OFFSET ?`,
+      [user_id, user_id, limit, offset]
+    );
+
+    res.json({
+      success: true,
+      pagination: { page, limit, total, totalPages },
+      data: interviews
+    });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch interviews' });
+  }
+};
+
+export const getInterviewById = async (req, res) => {
+  const { id } = req.params;
+  const user_id = req.user.db_id;
+
+  try {
+    const [rows] = await db.query(
+      `SELECT i.*,
+              u1.name AS requester_name,
+              u2.name AS interviewer_name
+       FROM interviews i
+       JOIN users u1 ON i.requester_id = u1.id
+       JOIN users u2 ON i.interviewer_id = u2.id
+       WHERE i.id = ?`,
+      [id]
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ error: 'Interview not found' });
+    }
+
+    const interview = rows[0];
+
+    if (interview.requester_id !== user_id && interview.interviewer_id !== user_id) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    res.json(interview);
+
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch interview' });
+  }
+};
+
+// UPDATE INTEVIEW
+export const updateInterviewStatus = async (req, res) => {
+  const { id } = req.params;
+  const { status, meet_link, scheduled_time } = req.body;
+  const user_id = req.user.db_id;
+
+  const allowedStatuses = [
+    'accepted', 'rejected', 'scheduled',
+    'in_progress', 'completed', 'cancelled'
+  ];
+
+  if (!allowedStatuses.includes(status)) {
+    return res.status(400).json({ error: 'Invalid status' });
+  }
+
+  try {
+    const [rows] = await db.query(
+      'SELECT * FROM interviews WHERE id = ?',
+      [id]
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ error: 'Interview not found' });
+    }
+
+    const interview = rows[0];
+
+    if (['accepted', 'rejected'].includes(status) &&
+      interview.interviewer_id !== user_id) {
+      return res.status(403).json({ error: 'Only interviewer can accept/reject' });
+    }
+
+    if (status === 'cancelled' &&
+      interview.requester_id !== user_id &&
+      interview.interviewer_id !== user_id) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    const completed_at = status === 'completed' ? new Date() : null;
+
+    await db.query(
+      `UPDATE interviews
+       SET status = ?,
+           meet_link = COALESCE(?, meet_link),
+           scheduled_time = COALESCE(?, scheduled_time),
+           completed_at = COALESCE(?, completed_at)
+       WHERE id = ?`,
+      [status, meet_link, scheduled_time, completed_at, id]
+    );
+
+    res.json({ success: true, message: 'Interview status updated' });
+
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to update interview' });
+  }
+};
+

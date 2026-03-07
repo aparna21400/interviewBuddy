@@ -16,4 +16,9 @@ admin.initializeApp({
 
 export const auth = admin.auth();
 
+<<<<<<< HEAD
 export default {admin,auth};  
+=======
+export { admin };
+export default auth;
+>>>>>>> 353260a26c29ed50ec9565298e9ad8da8da28f9f
