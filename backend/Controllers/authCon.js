@@ -8,7 +8,7 @@ export const register = async (req, res) => {
     const token = req.headers.authorization?.split(' ')[1];
 
     if (!token) {
-      return res.status(401).json({ success: false, error: 'Token nahi hai' });
+      return res.status(401).json({ success: false, error: 'Token not found' });
     }
 
     // Token verify karo
@@ -20,7 +20,7 @@ export const register = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'User successfully register ho gaya',
+      message: 'user suceesfully register',
       user: {
         uid: decodedToken.uid,
         email: decodedToken.email,
@@ -31,7 +31,7 @@ export const register = async (req, res) => {
   } catch (error) {
     console.error('Registration error:', error);
     if (error.code === 'auth/email-already-exists') {
-      return res.status(400).json({ success: false, error: 'Ye email pehle se register hai' });
+      return res.status(400).json({ success: false, error: 'email-already-exists' });
     }
     res.status(400).json({ success: false, error: error.message });
   }
@@ -43,7 +43,7 @@ export const login = async (req, res) => {
     const token = req.headers.authorization?.split(' ')[1];
 
     if (!token) {
-      return res.status(401).json({ success: false, error: 'Token nahi hai' });
+      return res.status(401).json({ success: false, error: 'Token not found' });
     }
 
     // Token verify karo
@@ -78,7 +78,7 @@ export const verifyToken = async (req, res) => {
     const token = req.headers.authorization?.split(' ')[1];
 
     if (!token) {
-      return res.status(401).json({ success: false, error: 'Token nahi hai' });
+      return res.status(401).json({ success: false, error: 'Token not found' });
     }
 
     const decodedToken = await auth.verifyIdToken(token);

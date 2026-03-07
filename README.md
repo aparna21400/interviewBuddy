@@ -1,24 +1,10 @@
-# 💰 Project Name: InterviewBuddy – Peer-to-Peer Interview Practice Platform  
+# Project Name: InterviewBuddy – Peer-to-Peer Interview Practice Platform  
 ### Team ID: Team - 03
 
 ## 🏢 Corporate Simulation Guidelines  
 **Approved by:** Prof. Anushrav Mudgal  
 **Objective:** To develop a production-grade peer-to-peer interview practice platform using Agile methodology, GitHub Flow, clean architecture, and scalable system design.
 
----
-
-## 👥 The Team
-
-| Role | Name | GitHub Username | Primary Responsibility |
-| :--- | :--- | :--- | :--- |
-| **Team Lead / Scrum Master** | Gurpreet | @gurpreet | Sprint Planning, UI Decisions, Merge Approvals |
-| **Team Lead 2 / Backend Developer** | Aparna | @aparna | Backend Architecture, API Design, Auth Flow |
-| **Frontend Developer** | Ananya | @ananya | UI Development & API Integration |
-| **Database Developer** | Ayush | @ayush | Database Schema, Data Modeling |
-| **Documentation & Presentation** | Divya | @divya | PPT, Architecture Diagrams |
-| **Documentation Support / QA** | Ayaz | @ayaz | Module Documentation/Testing |
-
----
 
 ## 🛠 Project Overview
 
@@ -87,11 +73,14 @@ Express.js – Backend framework for handling APIs
 
 MySQL – RDBMS database for storing user's data 
 
+
+
 **Tools & Platforms**
 
 Git & GitHub – Version control and collaboration
 
 VS Code – Code editor
+
 
 Postman - API testing
 

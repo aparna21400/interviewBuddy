@@ -14,7 +14,6 @@ admin.initializeApp({
   credential: admin.credential.cert(serviceAccount)
 });
 
-const auth = admin.auth();
+export const auth = admin.auth();
 
-export { admin };
-export default admin;  
+export default {admin,auth};  
