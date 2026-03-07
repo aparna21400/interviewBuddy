@@ -5,6 +5,11 @@ import cookieParser from "cookie-parser";
 import admin from './config/firebase.js';
 import db from "./config/database.js";
 import authRoute from "./routes/authRoute.js";
+// import userRoute from "./routes/userRoute.js";
+import matchRoute from "./routes/matchRoute.js";
+// import feedbackRoute from "./routes/feedbackRoute.js";
+// import interviewRoute from "./routes/interviewRoute.js";
+import creditRoute from "./routes/creditRoute.js";
 
 dotenv.config();
 
@@ -13,8 +18,15 @@ const PORT = process.env.PORT || 5000;
 
 // middlewares
 app.use(cors({
-  origin: "http://localhost:5000",
-  credentials: true
+  origin: [
+    "http://localhost:5173",  // Vite frontend dev server
+    "http://localhost:3000",  // Alternative port
+    "http://localhost:5000",  // Backend itself
+    process.env.FRONTEND_URL  // Production URL from env
+  ],
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 app.use(express.json());
@@ -39,6 +51,11 @@ app.get("/register", (req, res) => {
 
 // routes
 app.use("/api/auth", authRoute);
+// app.use("/api/user", userRoute);
+app.use("/api/matches", matchRoute);
+// app.use("/api/feedback", feedbackRoute);
+// app.use("/api/interview", interviewRoute);
+app.use("/api/credits", creditRoute);
 
 app.get("/", async (req, res) => {
   try {
