@@ -101,7 +101,7 @@ export default function AuthModal({ mode, closeModal, switchMode }) {
               onChange={(e) =>
                 setForm({ ...form, confirmPassword: e.target.value })
               }
-              className="w-full px-4 py-2 rounded-md bg-black/40 border border-white/10 focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full px-4 py-2 rounded-md bg-black/40 border border-white/10 focus:outline-none focus:ring-2 focus:ring-purple-500"
             />
           )}
 
