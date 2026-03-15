@@ -1,201 +1,184 @@
- import React, { useState } from 'react';
-
-import { useOutletContext } from "react-router-dom"; // Essential for the sidebar sync
-
-import { User, Mail, GraduationCap, MapPin, Edit3, Camera, Save } from "lucide-react";
-
-
+import React, { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import { Camera, Save } from "lucide-react";
 
 const Profile = () => {
-
-  // 1. Grab the shared user state from DashboardLayout context
-
   const [user, setUser] = useOutletContext();
 
- 
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    bio: "",
+    country: "",
+    cityState: "",
+    postalCode: "",
+    taxId: "",
+  });
 
-  // Local state for toggling edit mode
+  const [profileImage, setProfileImage] = useState(null);
 
-  const [isEditing, setIsEditing] = useState(false);
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
-
-
-  // 2. Functional handler to update the global state
-
-  const handleUpdate = (field, value) => {
-
-    setUser(prev => ({
-
+    setFormData((prev) => ({
       ...prev,
-
-      [field]: value
-
+      [name]: value,
     }));
 
+    if (name === "firstName" || name === "lastName") {
+      const first = name === "firstName" ? value : formData.firstName;
+      const last = name === "lastName" ? value : formData.lastName;
+
+      setUser({ ...user, name: `${first} ${last}`.trim() });
+    }
   };
 
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
 
+    if (file) {
+      const imageUrl = URL.createObjectURL(file);
+      setProfileImage(imageUrl);
+    }
+  };
+
+  const inputStyle =
+    "w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 outline-none focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 transition-all placeholder:text-slate-400";
 
   return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50 py-10">
+      <div className="max-w-4xl mx-auto p-8 space-y-8">
 
-    <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-500">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-slate-900">My Profile</h1>
 
-     
+          <button className="flex items-center gap-2 px-6 py-3 bg-slate-900 hover:bg-indigo-600 text-white font-medium rounded-xl transition shadow-md active:scale-95 text-sm">
+            <Save size={16} /> Save Changes
+          </button>
+        </div>
 
-      {/* Profile Header Card */}
+        {/* Profile Card */}
+        <div className="bg-white/80 backdrop-blur-md rounded-3xl p-8 border border-slate-100 shadow-lg flex items-center gap-8">
 
-      <div className="bg-white p-8 rounded-[32px] border border-gray-50 shadow-sm relative overflow-hidden">
-
-        <div className="relative flex flex-col md:flex-row items-center gap-8">
-
-          {/* Avatar Section */}
-
+          {/* Avatar */}
           <div className="relative group">
 
-            <div className="w-32 h-32 bg-gray-100 rounded-[40px] overflow-hidden border-4 border-white shadow-xl">
+            <div className="w-28 h-28 rounded-full p-[3px] bg-gradient-to-tr from-indigo-500 to-pink-500">
+              <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
 
-              <img
+                {profileImage ? (
+                  <img
+                    src={profileImage}
+                    alt="profile"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="text-3xl font-bold text-slate-400">?</span>
+                )}
 
-                src={`https://ui-avatars.com/api/?name=${user.name.replace(" ", "+")}&background=2cc6b3&color=fff`}
+              </div>
+            </div>
 
-                alt="Profile"
-
-                className="w-full h-full object-cover"
-
+            {/* Upload Button */}
+            <label className="absolute bottom-0 right-0 bg-indigo-600 p-2 rounded-full text-white border-4 border-white cursor-pointer hover:scale-110 transition">
+              <Camera size={16} />
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
               />
-
-            </div>
-
-            <button className="absolute bottom-1 right-1 p-2 bg-[#2cc6b3] text-white rounded-2xl shadow-lg hover:scale-110 transition-transform">
-
-              <Camera size={18} />
-
-            </button>
+            </label>
 
           </div>
 
+          {/* Name + Bio */}
+          <div>
+            <h2 className="text-2xl font-semibold text-slate-900">
+              {formData.firstName || formData.lastName
+                ? `${formData.firstName} ${formData.lastName}`
+                : "Your Name"}
+            </h2>
 
-
-          {/* User Basic Info */}
-
-          <div className="flex-1 text-center md:text-left">
-
-            <h2 className="text-3xl font-black text-gray-800 tracking-tight">{user.name}</h2>
-
-            <p className="text-[#2cc6b3] font-bold mt-1">{user.role || "Computer Science Senior"}</p>
-
-            <div className="flex flex-wrap justify-center md:justify-start gap-4 mt-4 text-gray-400 font-medium text-sm">
-
-              <span className="flex items-center gap-1.5"><GraduationCap size={16} /> {user.university}</span>
-
-              <span className="flex items-center gap-1.5"><MapPin size={16} /> Palo Alto, CA</span>
-
-            </div>
-
+            <p className="text-sm text-slate-500 mt-1">
+              {formData.bio || "e.g. Product Manager"}
+            </p>
           </div>
+        </div>
 
+        {/* Personal Info */}
+        <div className="bg-white/80 backdrop-blur-md rounded-3xl p-10 border border-slate-100 shadow-lg space-y-8">
 
+          <h3 className="text-sm font-semibold text-slate-800 uppercase tracking-wider border-l-4 border-indigo-600 pl-4">
+            Personal Information
+          </h3>
 
-          <button
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {[
+              { label: "First Name", name: "firstName", placeholder: "John" },
+              { label: "Last Name", name: "lastName", placeholder: "Doe" },
+              { label: "Email Address", name: "email", placeholder: "john@email.com" },
+              { label: "Phone", name: "phone", placeholder: "9876543210" },
+              { label: "Bio", name: "bio", placeholder: "Team Manager" },
+            ].map((field) => (
+              <div key={field.name} className="space-y-2">
 
-            onClick={() => setIsEditing(!isEditing)}
+                <label className="text-xs font-medium text-slate-500">
+                  {field.label}
+                </label>
 
-            className={`px-6 py-3 font-bold rounded-2xl transition-all flex items-center gap-2 ${
+                <input
+                  type="text"
+                  name={field.name}
+                  placeholder={field.placeholder}
+                  value={formData[field.name]}
+                  onChange={handleChange}
+                  className={inputStyle}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
 
-              isEditing ? "bg-[#2cc6b3] text-white shadow-lg" : "bg-[#f8fafb] text-gray-600 hover:bg-gray-100"
+        {/* Address */}
+        <div className="bg-white/80 backdrop-blur-md rounded-3xl p-10 border border-slate-100 shadow-lg space-y-8">
 
-            }`}
+          <h3 className="text-sm font-semibold text-slate-800 uppercase tracking-wider border-l-4 border-indigo-600 pl-4">
+            Address
+          </h3>
 
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {[
+              { label: "Country", name: "country", placeholder: "India" },
+              { label: "City / State", name: "cityState", placeholder: "Delhi" },
+              { label: "Postal Code", name: "postalCode", placeholder: "110001" },
+              { label: "Tax ID", name: "taxId", placeholder: "AB1234567" },
+            ].map((field) => (
+              <div key={field.name} className="space-y-2">
 
-            {isEditing ? <><Save size={18} /> Save Changes</> : <><Edit3 size={18} /> Edit Profile</>}
+                <label className="text-xs font-medium text-slate-500">
+                  {field.label}
+                </label>
 
-          </button>
-
+                <input
+                  type="text"
+                  name={field.name}
+                  placeholder={field.placeholder}
+                  value={formData[field.name]}
+                  onChange={handleChange}
+                  className={inputStyle}
+                />
+              </div>
+            ))}
+          </div>
         </div>
 
       </div>
-
-
-
-      {/* Account Details Form */}
-
-      <div className="bg-white p-8 rounded-[32px] border border-gray-50 shadow-sm">
-
-        <h3 className="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2">
-
-          <User size={20} className="text-[#2cc6b3]" /> Personal Information
-
-        </h3>
-
-       
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-          {/* Full Name Input - Syncs with Sidebar */}
-
-          <div className="space-y-2">
-
-            <label className="text-[10px] font-black text-gray-300 uppercase tracking-widest ml-1">Full Name</label>
-
-            <div className="relative">
-
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300"><User size={16}/></span>
-
-              <input
-
-                disabled={!isEditing}
-
-                value={user.name}
-
-                onChange={(e) => handleUpdate("name", e.target.value)}
-
-                className="w-full pl-11 pr-4 py-3.5 bg-[#f8fafb] border-0 rounded-2xl text-sm font-semibold text-gray-700 focus:ring-2 focus:ring-[#2cc6b3]/20 outline-none disabled:opacity-70 transition-all"
-
-              />
-
-            </div>
-
-          </div>
-
-
-
-          {/* University Input - Syncs with Sidebar */}
-
-          <div className="space-y-2">
-
-            <label className="text-[10px] font-black text-gray-300 uppercase tracking-widest ml-1">University</label>
-
-            <div className="relative">
-
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300"><GraduationCap size={16}/></span>
-
-              <input
-
-                disabled={!isEditing}
-
-                value={user.university}
-
-                onChange={(e) => handleUpdate("university", e.target.value)}
-
-                className="w-full pl-11 pr-4 py-3.5 bg-[#f8fafb] border-0 rounded-2xl text-sm font-semibold text-gray-700 focus:ring-2 focus:ring-[#2cc6b3]/20 outline-none disabled:opacity-70 transition-all"
-
-              />
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
     </div>
-
   );
-
 };
-
-
 
 export default Profile;
