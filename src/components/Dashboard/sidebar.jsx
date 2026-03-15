@@ -25,7 +25,7 @@ const Sidebar = ({ user }) => {
       <div className="p-6 mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2 text-gray-800 font-bold text-xl tracking-tight">
           <div className="w-9 h-9 bg-[#2cc6b3] rounded-xl flex items-center justify-center text-white shadow-lg shadow-[#2cc6b3]/20">
-            <span className="text-lg">✨</span>
+            <img src="/logo.png" alt="logo" className="w-5 h-5 object-contain" />
           </div>
           PeerInterview
         </div>
