@@ -1,4 +1,4 @@
-import db from '../config/database.js';
+import db from '../config/mysql.js';
 
 // Get user's credit balance
 export const getCreditBalance = async (req, res) => {

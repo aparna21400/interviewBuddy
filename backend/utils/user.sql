@@ -24,6 +24,6 @@ ALTER TABLE users
   ADD COLUMN college VARCHAR(150),
   ADD COLUMN year_of_study INT,
   ADD COLUMN linkedin_url VARCHAR(255);
-
+ALTER TABLE users ADD COLUMN firebase_uid VARCHAR(128) UNIQUE;
 
 

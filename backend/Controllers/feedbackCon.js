@@ -3,7 +3,7 @@ import db from '../config/mysql.js';
 export const submitFeedback = async (req, res) => {
     const { id } = req.params;
     const { rating, comments } = req.body;
-    const reviewer_id = req.user.db_id;
+    const reviewer_id = req.user.id
 
     if (!rating || rating < 1 || rating > 5) {
         return res.status(400).json({ error: 'Rating must be between 1 and 5' });

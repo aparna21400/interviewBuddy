@@ -1,5 +1,16 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../utils/api';
+import { initializeApp } from 'firebase/app';
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyCzXysrXaTtk09oh4RkKaR6YDUWudOmKwE",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "interviewbuddy-6078e.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "interviewbuddy-6078e",
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const firebaseAuth = getAuth(firebaseApp);
 
 const AuthContext = createContext();
 
@@ -9,7 +20,6 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [error, setError] = useState(null);
 
-  // Check if user is logged in on mount
   useEffect(() => {
     const token = localStorage.getItem('authToken');
     if (token) {
@@ -24,7 +34,6 @@ export const AuthProvider = ({ children }) => {
       setLoading(true);
       api.setToken(token);
       const response = await api.verifyToken(token);
-
       if (response.success) {
         setUser(response.user);
         setIsAuthenticated(true);
@@ -38,11 +47,12 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async (email, displayName, token) => {
+  const register = async (email, displayName, password) => {
     try {
       setError(null);
+      const userCredential = await createUserWithEmailAndPassword(firebaseAuth, email, password);
+      const token = await userCredential.user.getIdToken();
       const response = await api.register(email, displayName, token);
-
       if (response.success) {
         api.setToken(token);
         setUser(response.user);
@@ -55,11 +65,12 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const login = async (token) => {
+  const login = async (email, password) => {
     try {
       setError(null);
+      const userCredential = await signInWithEmailAndPassword(firebaseAuth, email, password);
+      const token = await userCredential.user.getIdToken();
       const response = await api.login(token);
-
       if (response.success) {
         api.setToken(token);
         setUser(response.user);
@@ -83,12 +94,8 @@ export const AuthProvider = ({ children }) => {
     try {
       setError(null);
       const response = await api.updateProfile(name);
-
       if (response.success) {
-        setUser(prev => ({
-          ...prev,
-          name: name
-        }));
+        setUser(prev => ({ ...prev, name }));
         return response;
       }
     } catch (err) {
@@ -97,19 +104,8 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const value = {
-    user,
-    loading,
-    isAuthenticated,
-    error,
-    register,
-    login,
-    logout,
-    updateProfile,
-  };
-
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider value={{ user, loading, isAuthenticated, error, register, login, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );
@@ -117,8 +113,6 @@ export const AuthProvider = ({ children }) => {
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
   return context;
 };

@@ -14,7 +14,7 @@ router.use(verifyToken);
 router.post('/request', requestInterview);
 
 // Get all interviews for logged-in user
-router.get('/mine', getMyInterviews);
+router.get('/user', getMyInterviews);
 
 // Get a single interview by ID
 router.get('/:id', getInterviewById);

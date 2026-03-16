@@ -1,30 +1,49 @@
-<<<<<<< HEAD
-import db from '../config/database.js';
+import db from '../config/mysql.js';
 
-// Get all available peers (excluding current user)
+const getUserIdByEmail = async (email) => {
+  const [rows] = await db.query(`SELECT id FROM users WHERE email = ?`, [email]);
+  if (!rows.length) throw new Error('User not found');
+  return rows[0].id;
+};
+
+// GET /Get all available peers 
 export const getAvailablePeers = async (req, res) => {
   try {
     const userEmail = req.user.email;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const offset = (page - 1) * limit;
 
     const query = `
-      SELECT id, name, email, skills, availability
-      FROM users
-      WHERE email != ? AND id IS NOT NULL
-      LIMIT 20
+      SELECT
+        u.id,
+        u.name,
+        u.email,
+        u.rating,
+        GROUP_CONCAT(DISTINCT s.name ORDER BY s.name SEPARATOR ', ') AS skills
+      FROM users u
+      LEFT JOIN user_skills us ON us.user_id = u.id
+      LEFT JOIN skills s       ON s.id = us.skill_id
+      WHERE u.email != ?    
+      GROUP BY u.id, u.name, u.email, u.rating
+      ORDER BY u.rating DESC
+      LIMIT ? OFFSET ?
     `;
 
-    const [peers] = await db.query(query, [userEmail]);
+    const [peers] = await db.query(query, [userEmail, limit, offset]);
 
-    res.json({
+    return res.json({
       success: true,
-      peers: peers
+      page,
+      limit,
+      peers,
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
 };
 
-// Get user's matches
+// GET /Get user's matches
 export const getUserMatches = async (req, res) => {
   try {
     const userEmail = req.user.email;
@@ -47,18 +66,51 @@ export const getUserMatches = async (req, res) => {
   }
 };
 
-// Create match request
+//  POST /Create match request
 export const createMatchRequest = async (req, res) => {
   try {
     const { peerId, topic, availableTime } = req.body;
     const userEmail = req.user.email;
 
+
+    if (!peerId || !skillId || !topic || !availableTime) {
+      return res.status(400).json({
+        success: false,
+        error: 'peerId, skillId, topic, and availableTime are all required.',
+      });
+    }
+
+    if (new Date(availableTime) <= new Date()) {
+      return res.status(400).json({
+        success: false,
+        error: 'availableTime must be a future datetime.',
+      });
+    }
+
+    const reqId = await getUserIdByEmail(userEmail);
+
+    if (parseInt(peerId) === reqId) {
+      return res.status(400).json({ success: false, error: 'You cannot match with yourself.' });
+    }
+
+    // verify peer exists
+    const [peerRows] = await db.query(`SELECT id FROM users WHERE id = ?`, [peerId]);
+    if (!peerRows.length) {
+      return res.status(404).json({ success: false, error: 'peer not found' });
+    }
+
+    // verify skill exists
+    const [skillRows] = await db.query(`SELECT id FROM skills WHERE id = ?`, [skillId]);
+    if (!skillRows.length) {
+      return res.status(404).json({ success: false, error: 'Skills not found' });
+    }
+
     const query = `
-      INSERT INTO matches (user1_email, user2_id, topic, available_time, status, created_at)
-      VALUES (?, ?, ?, ?, 'pending', NOW())
+      INSERT INTO matche_request (id, user2_id,skill_id, topic, available_time, status, created_at)
+      VALUES (?, ?, ?, ?, ?,'pending', NOW())
     `;
 
-    const [result] = await db.query(query, [userEmail, peerId, topic, availableTime]);
+    const [result] = await db.query(query, [reqId, peerId, skillId, topic, availableTime]);
 
     res.status(201).json({
       success: true,
@@ -70,11 +122,46 @@ export const createMatchRequest = async (req, res) => {
   }
 };
 
-// Respond to match request
+// PUT /Respond to match request
 export const respondToMatchRequest = async (req, res) => {
   try {
     const { matchId } = req.params;
     const { action } = req.body; // 'accept' or 'reject'
+    const userEmail = req.user.email;
+
+    if (!['accept', 'reject'].includes(action)) {
+      return res.status(400).json({
+        success: false,
+        error: "action must be either 'accept' or'reject'.",
+      });
+    }
+
+    const userId = await getUserIdByEmail(userEmail);
+    const [matchRows] = await db.query(
+      `Select * from match_requests where id = ?`,
+      [matchId]
+    );
+
+    if (!matchRows.length) {
+      return res.status(404).json({ success: false, error: "Match request not found." });
+    }
+
+    const match = matchRows[0];
+
+    if (match.user2_id !== userId) {
+      return res.status(403).json({
+        success: false,
+        error: "You are not authorized to respond to this match request.",
+      });
+    }
+
+    if (match.status !== 'pending') {
+      return res.status(409).json({
+        success: false,
+        error: `Match request is already '${match.status}'.`,
+      });
+    }
+
 
     const status = action === 'accept' ? 'accepted' : 'rejected';
 
@@ -95,62 +182,39 @@ export const respondToMatchRequest = async (req, res) => {
   }
 };
 
-// Get match details
+//GET /Get match details
 export const getMatchDetails = async (req, res) => {
   try {
     const { matchId } = req.params;
+    const userEmail = req.user.email;
+    const userId = await getUserIdByEmail(userEmail);
 
     const query = `
-      SELECT * FROM matches
-      WHERE id = ?
+      SELECT mr.*,
+      u1.name AS requester_name,
+      u1.email AS requester_email,
+      u2.name AS peer_name,
+      u2.email AS peer_email,
+      s.name AS skill_name
+      From match_requests mr
+      JOIN users u1 ON  u1.id  =  mr.user1_id
+      JOIN users u2 ON u2.id - mr.user2_id
+      JOIN skills s ON s.id = mr.skill_id
+      WHERE mr.id = ?
+      AND (mr.user1_id = ? OR mr.user2_id = ?)
     `;
 
-    const [match] = await db.query(query, [matchId]);
+    const [rows] = await db.query(query, [matchId, userId, userId]);
 
-    if (match.length === 0) {
+    if (!rows.length) {
       return res.status(404).json({ success: false, error: 'Match not found' });
     }
 
-    res.json({
+    return res.json({
       success: true,
-      match: match[0]
+      match: rows[0]
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
-=======
-import {
-  enterWaitingRoomService,
-  getWaitingRoomStatusService,
-  leaveWaitingRoomService
-} from "../services/match.js";
-
-export const enterWaitingRoom = async (req, res) => {
-  try {
-    const result = await enterWaitingRoomService(req.user.id, req.body);
-    res.json(result);
-  } catch (err) {
-    console.error(err);
-    res.status(400).json({ error: err.message });
-  }
-};
-
-export const getWaitingRoomStatus = async (req, res) => {
-  try {
-    const result = await getWaitingRoomStatusService(req.user.id);
-    res.json(result);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to check waiting room" });
-  }
-};
-
-export const leaveWaitingRoom = async (req, res) => {
-  try {
-    await leaveWaitingRoomService(req.user.id);
-    res.json({ success: true });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to leave waiting room" });
->>>>>>> 353260a26c29ed50ec9565298e9ad8da8da28f9f
   }
 };
