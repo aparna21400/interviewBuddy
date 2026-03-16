@@ -10,17 +10,16 @@ import Schedule from './components/Dashboard/Schedule.jsx';
 import Profile from './components/Dashboard/Profile.jsx'; 
 import Dashboard from './components/Dashboard/Dashboard.jsx';
 import RequestInterview from './components/Dashboard/RequestInterview.jsx';
+import Settings from './components/Dashboard/Settings.jsx';
 
 function App() {
   return (
     <Routes>
-
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
       <Route path="/dashboard" element={<DashboardLayout />}>
-
         <Route index element={<Dashboard />} />
 
         <Route path="profile" element={<Profile />} /> 
@@ -29,7 +28,8 @@ function App() {
         <Route path="schedule" element={<Schedule />} />
         <Route path="request-interview" element={<RequestInterview />} />
 
-        <Route path="settings" element={<div className="p-8"><h1>Settings</h1></div>} />
+        
+        <Route path="settings" element={<Settings />} />
       </Route>
     </Routes>
   );
