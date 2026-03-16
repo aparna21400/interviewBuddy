@@ -52,14 +52,17 @@ export const updateProfile = async (req, res) => {
       linkedin_url || null,
       email,]);
 
-    res.json({ success: true, message: 'Profile successfully update ho gaya' });
-   
+
     if (result.affectedRows === 0) {
       return res.status(404).json({
         success: false,
         message: "User not found",
       });
     }
+
+    res.json({ success: true, message: 'Profile successfully update ho gaya' });
+
+
   } catch (error) {
     console.error('Update profile error:', error);
     res.status(500).json({

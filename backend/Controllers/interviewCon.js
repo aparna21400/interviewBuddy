@@ -1,5 +1,6 @@
 import db from '../config/mysql.js';
-
+import { validateLevel, validateSkillId, validateDateTime} from '../middleware/validators.js';
+import {isValid, isFuture} from "date-fns";
 
 const cleanupExpiredInterviews = async (userId) => {
   await db.query(
@@ -23,9 +24,22 @@ export const requestInterview = async (req, res) => {
     return res.status(400).json({ error: 'skill_id and level are required' });
   }
 
-  if (!validateInterviewLevel(level)) {
+  if (!validateLevel(level)) {
     return res.status(400).json({ error: 'Invalid interview level' });
   }
+
+  const skillExists = await validateSkillId(skill_id);
+
+  if (!skillExists) {
+    return res.status(400).json({ error: 'Skill does not exist' });
+  }
+
+if(preferred_time){
+  const time = await validateDateTime(preferred_time);
+  if(!time.valid){
+    return res.status(400).json({error: time.message});
+  }
+}
 
   try {
     const [interviewers] = await db.query(
@@ -67,7 +81,7 @@ export const requestInterview = async (req, res) => {
 
 // get
 export const getMyInterviews = async (req, res) => {
-  const user_id = req.user.db_id;
+  const user_id = req.user.id
 
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
@@ -111,9 +125,11 @@ export const getMyInterviews = async (req, res) => {
   }
 };
 
+
+
 export const getInterviewById = async (req, res) => {
   const { id } = req.params;
-  const user_id = req.user.db_id;
+  const user_id = req.user.id
 
   try {
     const [rows] = await db.query(
@@ -148,7 +164,7 @@ export const getInterviewById = async (req, res) => {
 export const updateInterviewStatus = async (req, res) => {
   const { id } = req.params;
   const { status, meet_link, scheduled_time } = req.body;
-  const user_id = req.user.db_id;
+  const user_id = req.user.id
 
   const allowedStatuses = [
     'accepted', 'rejected', 'scheduled',

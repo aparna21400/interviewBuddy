@@ -13,7 +13,8 @@ export const verifyToken = async (req, res, next) => {
     const decodedToken = await admin.auth().verifyIdToken(token);
 
     const [users] = await db.query(
-      `SELECT id FROM users WHERE firebase_uid = ?`,
+  'SELECT id, email FROM users WHERE firebase_uid = ?',
+
       [decodedToken.uid]
     );
 
@@ -23,7 +24,8 @@ export const verifyToken = async (req, res, next) => {
 
     req.user = {
       id: users[0].id,
-      firebase_uid: decodedToken.uid
+      firebase_uid: decodedToken.uid,
+      email: decodedToken.email 
     };
 
     next();
