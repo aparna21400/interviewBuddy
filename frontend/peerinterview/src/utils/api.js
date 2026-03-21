@@ -55,47 +55,76 @@ class ApiClient {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'API request failed');
+        const errorMessage = data.message || data.error || 'API request failed';
+        const error = new Error(errorMessage);
+        error.status = response.status;
+        error.data = data;
+        throw error;
       }
 
       return data;
     } catch (error) {
-      console.error(`API Error [${method} ${endpoint}]:`, error);
+      console.error(`API Error [${method} ${endpoint}]:`, error.message);
       throw error;
     }
   }
 
-  // Auth endpoints
-  async register(email, displayName, token) {
+  async register(email, displayName, firebaseToken) {
+    this.setToken(firebaseToken);
     return this.request('/auth/register', {
       method: 'POST',
       body: { email, displayName },
-      headers: { 'Authorization': `Bearer ${token}` },
     });
   }
 
-  async login(token) {
+
+  async login(firebaseToken) {
+    this.setToken(firebaseToken);
     return this.request('/auth/login', {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${token}` },
     });
   }
 
-  async verifyToken(token) {
+
+  async verifyToken(firebaseToken) {
+    this.setToken(firebaseToken);
     return this.request('/auth/verify-token', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${token}` },
+      method: 'GET',
     });
   }
+
 
   async getProfile() {
-    return this.request('/auth/profile', { method: 'GET' });
+    return this.request('/auth/profile', {
+      method: 'GET',
+    });
   }
 
-  async updateProfile(name) {
+ 
+  async updateProfile(displayName) {
     return this.request('/auth/update-profile', {
       method: 'PUT',
-      body: { name },
+      body: { displayName },
+    });
+  }
+
+  async logout() {
+    return this.request('/auth/logout', {
+      method: 'POST',
+    });
+  }
+
+  async getUserDetails(userId) {
+    return this.request(`/user/${userId}`, {
+      method: 'GET',
+    });
+  }
+
+
+  async updateUserDetails(userData) {
+    return this.request('/user/update', {
+      method: 'PUT',
+      body: userData,
     });
   }
 

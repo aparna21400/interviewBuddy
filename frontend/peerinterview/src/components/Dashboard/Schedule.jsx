@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { 
-  Calendar, Clock, Filter, Video, FileText, 
-  ChevronRight, Plus, MonitorPlay, CheckCircle2 
+import {
+  Calendar, Clock, Filter, Video, FileText,
+  ChevronRight, Plus, MonitorPlay, CheckCircle2
 } from "lucide-react";
 
 const Schedule = () => {
@@ -86,9 +86,9 @@ const Schedule = () => {
       {/* Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
-          { label: "Upcoming Interviews", val: "3", icon: <Calendar className="text-[#2cc6b3]" size={20}/> },
-          { label: "Total Practice Time", val: "12.5h", icon: <Clock className="text-purple-400" size={20}/> },
-          { label: "Total Interviews", val: "5", icon: <Filter className="text-orange-400" size={20}/> },
+          { label: "Upcoming Interviews", val: "3", icon: <Calendar className="text-[#2cc6b3]" size={20} /> },
+          { label: "Total Practice Time", val: "12.5h", icon: <Clock className="text-purple-400" size={20} /> },
+          { label: "Total Interviews", val: "5", icon: <Filter className="text-orange-400" size={20} /> },
         ].map((stat, i) => (
           <div key={i} className="bg-white p-6 rounded-[32px] border border-gray-50 shadow-sm flex items-center gap-4">
             <div className="p-4 bg-[#f8fafb] rounded-2xl">{stat.icon}</div>
@@ -106,11 +106,10 @@ const Schedule = () => {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-5 py-2 rounded-xl text-xs font-bold transition-all border ${
-              activeTab === tab 
-              ? "bg-[#2cc6b3] text-white border-[#2cc6b3] shadow-md shadow-[#2cc6b3]/10" 
-              : "bg-white text-gray-400 border-gray-50 hover:bg-gray-50"
-            }`}
+            className={`px-5 py-2 rounded-xl text-xs font-bold transition-all border ${activeTab === tab
+                ? "bg-[#2cc6b3] text-white border-[#2cc6b3] shadow-md shadow-[#2cc6b3]/10"
+                : "bg-white text-gray-400 border-gray-50 hover:bg-gray-50"
+              }`}
           >
             {tab}
           </button>

@@ -1,65 +1,96 @@
-# ========================
-# 🛑 CRITICAL SECURITY
-# ========================
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-*.pem
-*.key
-
-# ========================
-# 💻 OS & IDE Files (Junk)
-# ========================
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
-*.swp
-*.swo
-*.iml
-.classpath
-.project
-.settings/
-
-# ========================
-# 🟢 Node.js (React, Express, Etc)
-# ========================
+# =========================
+# 🔹 Node Modules
+# =========================
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# ========================
-# ⚛️ React / Next.js
-# ========================
-# Next.js build output
+# =========================
+# 🔹 Environment Variables
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# 🔹 Build / Dist
+# =========================
+dist/
+build/
 .next/
 out/
-# Production build
-build/
-dist/
 
+# =========================
+# 🔹 Logs
+# =========================
+logs/
+*.log
 
-# Virtual Environments
-venv/
-.venv/
-env/
-ENV/
+# =========================
+# 🔹 OS Files
+# =========================
+.DS_Store
+Thumbs.db
 
-# Distribution / packaging
-dist/
-build/
-*.egg-info/
+# =========================
+# 🔹 IDE / Editor
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
 
-# Jupyter Notebooks
-.ipynb_checkpoints
+# =========================
+# 🔹 Firebase / Secrets
+# =========================
+firebase-adminsdk*.json
+serviceAccountKey.json
+serviceAccountKey*.json
 
-# ========================
-# 🐳 Docker
-# ========================
-# Only ignore docker-compose override (local dev settings)
-docker-compose.override.yml
-backend/Servicekey.json
+# =========================
+# 🔹 Backend Sensitive Files
+# =========================
+config/secrets.js
+config/keys.js
+
+# =========================
+# 🔹 Database Dumps
+# =========================
+*.sql
+*.dump
+
+# =========================
+# 🔹 Coverage / Testing
+# =========================
+coverage/
+
+# =========================
+# 🔹 Cache
+# =========================
+.cache/
+.parcel-cache/
+
+# =========================
+# 🔹 Misc
+# =========================
+*.pid
+*.seed
+*.tgz
+# Env files
+.env
+.env.local
+.env.*
+!.env.example
+
+# Firebase / Google credentials
+serviceAccountKey.json
+serviceAccountKey*.json
+firebase-adminsdk*.json
+google-credentials.json
+
+# Tokens (if stored anywhere)
+*.token
+token.json
+authToken.json

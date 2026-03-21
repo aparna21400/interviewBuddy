@@ -6,7 +6,9 @@ const router = express.Router();
 
 // Protected Routes
 router.get('/profile', verifyToken, userCon.getProfile);
-router.put('/profile', verifyToken, userCon.updateProfile);
-router.delete('/profile', verifyToken, userCon.deleteAccount);
+
+router.put('/update-profile', verifyToken, userCon.updateProfile);
+
+router.delete('/delete-account', verifyToken, userCon.deleteAccount);
 
 export default router; 
