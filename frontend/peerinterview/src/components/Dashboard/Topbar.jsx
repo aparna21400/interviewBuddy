@@ -34,7 +34,7 @@ const Topbar = () => {
 
         <button 
           onClick={() => alert("Starting New Interview...")}
-          className="bg-[#2cc6b3] hover:bg-[#25a898] text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-2 transition-colors active:scale-95"
+          className="bg-[#2cc6b3] hover:bg-[#25a898] text-white px-5 py-2.5 sm:w-auto rounded-xl font-medium flex items-center gap-2 transition-colors active:scale-95"
         >
           <span className="text-xl">+</span> Start New Interview
         </button>
