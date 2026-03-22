@@ -24,6 +24,17 @@ ALTER TABLE users
   ADD COLUMN college VARCHAR(150),
   ADD COLUMN year_of_study INT,
   ADD COLUMN linkedin_url VARCHAR(255);
+  select * from users;
 ALTER TABLE users ADD COLUMN firebase_uid VARCHAR(128) UNIQUE;
-
-
+ALTER TABLE users
+    ADD COLUMN firebase_uid     VARCHAR(128) UNIQUE NOT NULL,
+    ADD COLUMN notif_reminders  TINYINT(1)   NOT NULL DEFAULT 1,
+    ADD COLUMN notif_requests   TINYINT(1)   NOT NULL DEFAULT 1,
+    ADD COLUMN notif_ratings    TINYINT(1)   NOT NULL DEFAULT 1,
+    ADD COLUMN timezone         VARCHAR(60)  NOT NULL DEFAULT 'India Standard Time (IST)',
+    ADD COLUMN language         VARCHAR(30)  NOT NULL DEFAULT 'English',
+    ADD COLUMN session_duration VARCHAR(20)  NOT NULL DEFAULT '60 minutes',
+    ADD COLUMN is_active        TINYINT(1)   NOT NULL DEFAULT 1,
+    ADD COLUMN deactivated_at   DATETIME     DEFAULT NULL;
+CREATE INDEX idx_users_firebase_uid ON users(firebase_uid);
+select * from users;
