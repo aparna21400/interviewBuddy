@@ -10,7 +10,7 @@ const AuthModal = ({ isOpen, type, closeModal }) => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const { login, register } = useAuth();  
+  const { login, register } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => { setActiveTab(type); setError(""); }, [type]);
@@ -18,12 +18,12 @@ const AuthModal = ({ isOpen, type, closeModal }) => {
   if (!isOpen) return null;
 
   const getErrorMessage = (msg) => {
-    if (msg.includes("user-not-found"))       return "No account found with this email.";
-    if (msg.includes("wrong-password"))       return "Incorrect password.";
-    if (msg.includes("invalid-credential"))   return "Invalid email or password.";
+    if (msg.includes("user-not-found")) return "No account found with this email.";
+    if (msg.includes("wrong-password")) return "Incorrect password.";
+    if (msg.includes("invalid-credential")) return "Invalid email or password.";
     if (msg.includes("email-already-in-use")) return "An account with this email already exists.";
-    if (msg.includes("weak-password"))        return "Password must be at least 6 characters.";
-    if (msg.includes("too-many-requests"))    return "Too many attempts. Try again later.";
+    if (msg.includes("weak-password")) return "Password must be at least 6 characters.";
+    if (msg.includes("too-many-requests")) return "Too many attempts. Try again later.";
     return "Something went wrong. Please try again.";
   };
 
@@ -31,7 +31,7 @@ const AuthModal = ({ isOpen, type, closeModal }) => {
     if (!email || !password) return setError("Please fill in all fields.");
     setError(""); setLoading(true);
     try {
-      await login(email, password);   // ← AuthContext handles everything
+      await login(email, password);
       navigate("/dashboard");
     } catch (err) {
       setError(getErrorMessage(err.message));
@@ -42,7 +42,7 @@ const AuthModal = ({ isOpen, type, closeModal }) => {
     if (!email || !password || !fullName) return setError("Please fill in all fields.");
     setError(""); setLoading(true);
     try {
-      await register(email, fullName, password);  // ← AuthContext handles everything
+      await register(email, fullName, password);
       navigate("/dashboard");
     } catch (err) {
       setError(getErrorMessage(err.message));
@@ -101,7 +101,7 @@ const AuthModal = ({ isOpen, type, closeModal }) => {
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full mt-1 p-3 rounded-lg border bg-gray-200 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                className="w-full mt-1 p-3 text-black rounded-lg border bg-gray-200 focus:outline-none focus:ring-2 focus:ring-sky-400"
               />
             </div>
             <div>
@@ -112,7 +112,7 @@ const AuthModal = ({ isOpen, type, closeModal }) => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleLogin()}
-                className="w-full mt-1 p-3 rounded-lg border bg-gray-50 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                className="w-full mt-1 p-3 rounded-lg text-black border bg-gray-50 focus:outline-none focus:ring-2 focus:ring-sky-400"
               />
             </div>
             <button
@@ -139,7 +139,7 @@ const AuthModal = ({ isOpen, type, closeModal }) => {
                 placeholder="Your name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full mt-1 p-3 rounded-lg border bg-gray-50 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                className="w-full mt-1 p-3 rounded-lg text-black border bg-gray-50 focus:outline-none focus:ring-2 focus:ring-sky-400"
               />
             </div>
             <div>
@@ -149,7 +149,7 @@ const AuthModal = ({ isOpen, type, closeModal }) => {
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full mt-1 p-3 rounded-lg border bg-gray-50 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                className="w-full mt-1 p-3 rounded-lg border text-black bg-gray-50 focus:outline-none focus:ring-2 focus:ring-sky-400"
               />
             </div>
             <div>
@@ -160,7 +160,7 @@ const AuthModal = ({ isOpen, type, closeModal }) => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleRegister()}
-                className="w-full mt-1 p-3 rounded-lg border bg-gray-50 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                className="w-full mt-1 p-3 rounded-lg text-black border bg-gray-50 focus:outline-none focus:ring-2 focus:ring-sky-400"
               />
             </div>
             <button
