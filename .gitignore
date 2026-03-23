@@ -85,7 +85,7 @@ coverage/
 !.env.example
 
 # Firebase / Google credentials
-serviceAccountKey.json
+backend/serviceAccountKey.json
 serviceAccountKey*.json
 firebase-adminsdk*.json
 google-credentials.json

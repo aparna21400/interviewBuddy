@@ -1,4 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import apiClient from '../utils/api';
+import { auth } from '../firebase';
+
 import { Eye, EyeOff, Save, Trash2, AlertCircle, Bell, Globe, Clock } from 'lucide-react';
 
 const Settings = () => {
@@ -6,23 +11,61 @@ const Settings = () => {
   const [passwords, setPasswords] = useState({ current: '', new: '', confirm: '' });
   const [showPasswords, setShowPasswords] = useState(false);
   const [preferences, setPreferences] = useState({ timezone: 'India Standard Time (IST)', language: 'English', duration: '60 minutes' });
+  const [error, setError] = useState("");
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    apiClient.request('/settings/notifications')
+      .then(res => res.success && setNotifications(res.data))
+
+    apiClient.request('/settings/preferences')
+      .then(res => res.success && setPreferences(res.data))
+
+  }, []);
 
   const handlePasswordChange = (e, field) => setPasswords({ ...passwords, [field]: e.target.value });
-  const handleUpdatePassword = (e) => {
+
+  const handleUpdatePassword = async (e) => {
     e.preventDefault();
-    if (passwords.new !== passwords.confirm) return alert("Passwords do not match");
-    if (passwords.new.length < 6) return alert("Password too short");
-    console.log("Password updated", passwords);
-    alert("Password updated successfully!");
-    setPasswords({ current: '', new: '', confirm: '' });
+    if (passwords.new !== passwords.confirm) return setError("Passwords do not match");
+    if (passwords.new.length < 6) return setError("Password too short");
+    const res = await apiClient.request('/settings/password', { method: 'PUT', body: { newPassword: passwords.new, confirmPassword: passwords.confirm } })
+
+    if (res.success) setPasswords({ current: '', new: '', confirm: '' })
+    else setError(res.error)
   };
 
-  const handlePreferenceChange = (e, field) => setPreferences({ ...preferences, [field]: e.target.value });
-  const handleToggle = (field) => setNotifications({ ...notifications, [field]: !notifications[field] });
-  const handleDangerAction = (action) => {
-    const confirmed = window.confirm(action === 'delete' ? "PERMANENTLY DELETE ACCOUNT?" : "Deactivate account?");
-    if (confirmed) console.log(`${action} confirmed`);
-  };
+  const handlePreferenceChange = async (e, field) => {
+
+    const newValue = e.target.value
+    setPreferences({ ...preferences, [field]: newValue });
+
+    await apiClient.request('/settings/preferences', { method: 'PUT', body: { [field]: newValue } })
+
+  }
+  const handleToggle = async (field) => {
+
+    const newValue = !notifications[field]
+    setNotifications({ ...notifications, [field]: !notifications[field] });
+
+    const res = await apiClient.request('/settings/notifications', { method: 'PUT', body: { [field]: newValue } })
+
+
+    if (!res.success) setNotifications({ ...notifications, [field]: !newValue })
+  }
+
+  const handleDangerAction = async (action) => {
+
+    if (action === 'deactivate') {
+      const res = await apiClient.request('/settings/deactivate', { method: 'POST' })
+      if (res.success) { await auth.signOut(); navigate('/') }
+    } else if (action === 'delete') {
+      const res = await apiClient.request('/settings/account', { method: 'DELETE', body: { confirmPhrase: 'DELETE' } })
+
+      if (res.success) { await auth.signOut(); navigate('/') }
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 p-6 md:p-10  space-y-10">
@@ -32,14 +75,14 @@ const Settings = () => {
       <Card>
         <div className="flex justify-between items-center mb-6">
           <div className=" relative flex items-center max-w-7xl gap-2">
-            <Globe size={20} className="text-indigo-600"/>
+            <Globe size={20} className="text-indigo-600" />
             <h2 className="text-xl font-bold text-gray-900">Account Settingss</h2>
           </div>
           <button
             onClick={() => setShowPasswords(!showPasswords)}
             className="flex items-center gap-1 text-indigo-600 font-semibold hover:underline"
           >
-            {showPasswords ? <EyeOff size={16}/> : <Eye size={16}/>} {showPasswords ? 'Hide' : 'Show'} Passwords
+            {showPasswords ? <EyeOff size={16} /> : <Eye size={16} />} {showPasswords ? 'Hide' : 'Show'} Passwords
           </button>
         </div>
         <form onSubmit={handleUpdatePassword} className="space-y-5">
@@ -59,31 +102,31 @@ const Settings = () => {
             </div>
           ))}
           <button type="submit" className="mt-2 flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-lg shadow-md transform transition active:scale-95">
-            <Save size={18}/> Update Password
+            <Save size={18} /> Update Password
           </button>
         </form>
       </Card>
 
       {/* Notifications */}
       <Card>
-        <Section title="Notification Preferences" icon={<Bell size={20} className="text-indigo-600"/>}>
-          <ToggleItem title="Interview reminders" desc="Get notified 30 mins before interviews" active={notifications.reminders} onToggle={() => handleToggle('reminders')}/>
-          <ToggleItem title="New interview requests" desc="Receive notifications for new requests" active={notifications.requests} onToggle={() => handleToggle('requests')}/>
-          <ToggleItem title="Ratings & feedback" desc="Receive notifications for new ratings" active={notifications.ratings} onToggle={() => handleToggle('ratings')}/>
+        <Section title="Notification Preferences" icon={<Bell size={20} className="text-indigo-600" />}>
+          <ToggleItem title="Interview reminders" desc="Get notified 30 mins before interviews" active={notifications.reminders} onToggle={() => handleToggle('reminders')} />
+          <ToggleItem title="New interview requests" desc="Receive notifications for new requests" active={notifications.requests} onToggle={() => handleToggle('requests')} />
+          <ToggleItem title="Ratings & feedback" desc="Receive notifications for new ratings" active={notifications.ratings} onToggle={() => handleToggle('ratings')} />
         </Section>
       </Card>
 
       {/* Preferences */}
       <Card>
-        <Section title="Preferences" icon={<Clock size={20} className="text-indigo-600"/>} grid>
-          <DropdownField label="Timezone" value={preferences.timezone} options={['Pacific Time (PST)', 'India Standard Time (IST)', 'Greenwich Mean Time (GMT)']} onChange={(e) => handlePreferenceChange(e, 'timezone')}/>
-          <DropdownField label="Language" value={preferences.language} options={['English', 'Hindi', 'Spanish']} onChange={(e) => handlePreferenceChange(e, 'language')}/>
-          <DropdownField label="Duration" value={preferences.duration} options={['30 minutes', '45 minutes', '60 minutes']} onChange={(e) => handlePreferenceChange(e, 'duration')}/>
+        <Section title="Preferences" icon={<Clock size={20} className="text-indigo-600" />} grid>
+          <DropdownField label="Timezone" value={preferences.timezone} options={['Pacific Time (PST)', 'India Standard Time (IST)', 'Greenwich Mean Time (GMT)']} onChange={(e) => handlePreferenceChange(e, 'timezone')} />
+          <DropdownField label="Language" value={preferences.language} options={['English', 'Hindi', 'Spanish']} onChange={(e) => handlePreferenceChange(e, 'language')} />
+          <DropdownField label="Duration" value={preferences.duration} options={['30 minutes', '45 minutes', '60 minutes']} onChange={(e) => handlePreferenceChange(e, 'duration')} />
         </Section>
       </Card>
 
       {/* Danger Zone */}
-      <DangerZone handleDangerAction={handleDangerAction}/>
+      <DangerZone handleDangerAction={handleDangerAction} />
     </div>
   );
 };
@@ -129,7 +172,7 @@ const ToggleItem = ({ title, desc, active, onToggle }) => (
       <p className="text-sm text-gray-500">{desc}</p>
     </div>
     <button onClick={onToggle} className={`relative inline-flex h-7 w-12 rounded-full transition-all duration-300 shadow-inner ${active ? 'bg-indigo-600' : 'bg-gray-300'}`}>
-      <span className={`inline-block h-5 w-5 rounded-full bg-white transform transition-transform duration-300 ${active ? 'translate-x-6' : 'translate-x-1'}`}/>
+      <span className={`inline-block h-5 w-5 rounded-full bg-white transform transition-transform duration-300 ${active ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>
   </div>
 );
@@ -138,7 +181,7 @@ const ToggleItem = ({ title, desc, active, onToggle }) => (
 const DangerZone = ({ handleDangerAction }) => (
   <div className="bg-red-50 rounded-2xl p-6 shadow-sm space-y-4">
     <div className="flex items-center gap-2">
-      <AlertCircle className="text-red-600" size={24}/>
+      <AlertCircle className="text-red-600" size={24} />
       <h2 className="text-lg font-bold text-red-600 uppercase tracking-wide">Danger Zone</h2>
     </div>
     <div className="space-y-3">
@@ -154,7 +197,7 @@ const DangerZone = ({ handleDangerAction }) => (
           <p className="font-semibold text-red-600">Delete account</p>
           <p className="text-sm text-gray-500">Permanently delete your account and all data</p>
         </div>
-        <button onClick={() => handleDangerAction('delete')} className="px-5 py-2.5 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition flex items-center gap-2"><Trash2 size={16}/> Delete</button>
+        <button onClick={() => handleDangerAction('delete')} className="px-5 py-2.5 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition flex items-center gap-2"><Trash2 size={16} /> Delete</button>
       </div>
     </div>
   </div>
