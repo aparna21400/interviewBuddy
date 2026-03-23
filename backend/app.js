@@ -9,6 +9,7 @@ import matchRoute from "./routes/matchRoute.js";
 import feedbackRoute from "./routes/feedbackRoute.js";
 import interviewRoute from "./routes/interviewRoute.js";
 import creditRoute from "./routes/creditRoute.js";
+import settingRoute from "./routes/settingRoute.js";
 
 dotenv.config();
 
@@ -19,8 +20,8 @@ const PORT = process.env.PORT || 5000;
 // CORS configuration
 app.use(cors({
   origin: [
-    "http://localhost:5173", 
-    "http://localhost:3000", 
+    "http://localhost:5173",
+    "http://localhost:3000",
     process.env.FRONTEND_URL || "http://localhost:5173"
   ],
   credentials: true,
@@ -47,6 +48,7 @@ app.use("/api/matches", matchRoute);
 app.use("/api/feedback", feedbackRoute);
 app.use("/api/interviews", interviewRoute);
 app.use("/api/credits", creditRoute);
+app.use("/api/notifications", settingRoute);
 
 // Health check endpoint
 app.get("/", async (req, res) => {
@@ -80,10 +82,10 @@ app.use((req, res) => {
 // Global error handling middleware
 app.use((err, req, res, next) => {
   console.error('Global error handler:', err);
-  
+
   const statusCode = err.statusCode || 500;
   const message = err.message || 'Internal server error';
-  
+
   res.status(statusCode).json({
     success: false,
     message: message,
@@ -97,7 +99,7 @@ const startServer = async () => {
     // Test database connection
     await db.query("SELECT 1");
     console.log("MySQL connected successfully");
-    
+
     // Start server
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);

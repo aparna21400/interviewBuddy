@@ -1,4 +1,5 @@
 // API configuration and utility functions
+import { auth } from '../firebase';
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 class ApiClient {
@@ -21,18 +22,16 @@ class ApiClient {
     localStorage.removeItem('authToken');
   }
 
-  getHeaders() {
-    const headers = {
-      'Content-Type': 'application/json',
-    };
+  async getHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
 
-    if (this.token) {
-      headers['Authorization'] = `Bearer ${this.token}`;
+    if (auth.currentUser) {
+        const freshToken = await auth.currentUser.getIdToken();
+        headers['Authorization'] = `Bearer ${freshToken}`;
     }
 
     return headers;
-  }
-
+}
   async request(endpoint, options = {}) {
     const url = `${this.baseURL}${endpoint}`;
     const {
@@ -43,7 +42,7 @@ class ApiClient {
 
     const config = {
       method,
-      headers: { ...this.getHeaders(), ...headers },
+      headers: { ...await this.getHeaders(), ...headers },
     };
 
     if (body) {
@@ -100,7 +99,7 @@ class ApiClient {
     });
   }
 
- 
+
   async updateProfile(displayName) {
     return this.request('/auth/update-profile', {
       method: 'PUT',
