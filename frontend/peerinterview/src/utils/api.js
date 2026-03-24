@@ -1,27 +1,31 @@
-// API configuration and utility functions
 import { auth } from '../firebase';
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
+// major api connection
 class ApiClient {
   constructor(baseURL) {
     this.baseURL = baseURL;
     this.token = localStorage.getItem('authToken');
   }
 
+  // Save token
   setToken(token) {
     this.token = token;
     localStorage.setItem('authToken', token);
   }
 
+  // return curr token
   getToken() {
     return this.token;
   }
 
+  // remove curr token: logout
   clearToken() {
     this.token = null;
     localStorage.removeItem('authToken');
   }
 
+  // default header
   async getHeaders() {
     const headers = { 'Content-Type': 'application/json' };
 
@@ -32,6 +36,7 @@ class ApiClient {
 
     return headers;
 }
+
   async request(endpoint, options = {}) {
     const url = `${this.baseURL}${endpoint}`;
     const {
@@ -49,6 +54,7 @@ class ApiClient {
       config.body = JSON.stringify(body);
     }
 
+    // API Call
     try {
       const response = await fetch(url, config);
       const data = await response.json();
@@ -84,7 +90,7 @@ class ApiClient {
     });
   }
 
-
+// auto-login
   async verifyToken(firebaseToken) {
     this.setToken(firebaseToken);
     return this.request('/auth/verify-token', {
@@ -92,7 +98,7 @@ class ApiClient {
     });
   }
 
-
+// Standard user endpoints
   async getProfile() {
     return this.request('/auth/profile', {
       method: 'GET',

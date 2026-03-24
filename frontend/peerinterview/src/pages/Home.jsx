@@ -5,8 +5,7 @@ import Features from "../components/Features";
 import CTA from "../components/CTA";
 import Footer from "../components/Footer";
 import AuthModal from "../components/AuthModal";
-import Login from "./Login";
-import Register from "./Register";
+
 const Home = () => {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authType, setAuthType] = useState("login");

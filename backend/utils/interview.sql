@@ -28,4 +28,4 @@ CONSTRAINT fk_interviewer
 FOREIGN KEY (interviewer_id)
 REFERENCES users(id)
 ON DELETE CASCADE
-);
+);ALTER TABLE interviews ADD COLUMN google_event_id VARCHAR(255);

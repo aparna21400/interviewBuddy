@@ -10,6 +10,7 @@ import feedbackRoute from "./routes/feedbackRoute.js";
 import interviewRoute from "./routes/interviewRoute.js";
 import creditRoute from "./routes/creditRoute.js";
 import settingRoute from "./routes/settingRoute.js";
+import googleAuth from "./routes/googleAuth.js";
 
 dotenv.config();
 
@@ -48,6 +49,7 @@ app.use("/api/matches", matchRoute);
 app.use("/api/feedback", feedbackRoute);
 app.use("/api/interviews", interviewRoute);
 app.use("/api/credits", creditRoute);
+app.use("/api/google", googleAuth);
 app.use("/api/notifications", settingRoute);
 
 // Health check endpoint

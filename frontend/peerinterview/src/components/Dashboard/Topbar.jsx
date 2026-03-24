@@ -19,24 +19,24 @@ const Topbar = () => {
 
       <div className="flex items-center gap-6">
         <div className="relative">
-  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
-  <input 
-    type="text" 
-    value={searchTerm}
-    onChange={handleSearch}
-    placeholder="Search interviews..." 
-    className="pl-10 pr-4 py-2 bg-white border border-gray-100 rounded-lg text-sm w-64 transition-all outline-none 
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={handleSearch}
+            placeholder="Search interviews..."
+            className="pl-10 pr-4 py-2 bg-white border border-gray-100 rounded-lg text-sm w-64 transition-all outline-none 
                focus:ring-2 focus:ring-[#2cc6b3]/20 
                text-gray-700 font-medium 
                placeholder:text-gray-300 placeholder:font-normal"
-  />
-</div>
+          />
+        </div>
 
-        <button 
-          onClick={() => alert("Starting New Interview...")}
-          className="bg-[#2cc6b3] hover:bg-[#25a898] text-white px-5 py-2.5 sm:w-auto rounded-xl font-medium flex items-center gap-2 transition-colors active:scale-95"
+        <button
+          // onClick={handleLogout}
+          className="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 sm:w-auto rounded-xl font-medium flex items-center gap-2 transition-colors active:scale-95"
         >
-          <span className="text-xl">+</span> Start New Interview
+          <span className="text-xl" /> Logout
         </button>
       </div>
     </header>

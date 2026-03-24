@@ -1,12 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../utils/api';
-import { auth } from '../firebase'; 
-import { 
-  signInWithEmailAndPassword, 
+import { auth } from '../firebase';
+import {
+  signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signOut as firebaseSignOut 
+  signOut as firebaseSignOut,
+  onAuthStateChanged
 } from 'firebase/auth';
-
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -16,33 +16,61 @@ export const AuthProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
 
-  useEffect(() => {
-    const initializeAuth = async () => {
+  // useEffect(() => {
+  //   const initializeAuth = async () => {
+  //     try {
+  //       const token = localStorage.getItem('authToken');
+  //       if (token) {
+  //         await verifyAuthToken(token);
+  //       }
+  //     } catch (err) {
+  //       console.error('Auth initialization error:', err);
+  //       api.clearToken();
+  //       setUser(null);
+  //       setIsAuthenticated(false);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   initializeAuth();
+  // }, []);
+
+ useEffect(() => {
+  const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+    console.log("Auth state:", currentUser);
+
+    if (!currentUser) {
+      setUser(null);
+      setIsAuthenticated(false);
+      api.clearToken();
+    } else {
       try {
-        const token = localStorage.getItem('authToken');
-        if (token) {
-          await verifyAuthToken(token);
+        const token = await currentUser.getIdToken();
+        const response = await api.verifyToken(token);
+
+        if (response.success) {
+          setUser(response.user); 
+          setIsAuthenticated(true);
         }
       } catch (err) {
-        console.error('Auth initialization error:', err);
-        api.clearToken();
+        console.error("Verification failed:", err);
         setUser(null);
         setIsAuthenticated(false);
-      } finally {
-        setLoading(false);
       }
-    };
+    }
 
-    initializeAuth();
-  }, []);
+    setLoading(false);
+  });
 
- 
+  return () => unsubscribe();
+}, []);
   const verifyAuthToken = async (token) => {
     try {
       setLoading(true);
       api.setToken(token);
       const response = await api.verifyToken(token);
-      
+
       if (response.success && response.user) {
         setUser(response.user);
         setIsAuthenticated(true);
@@ -67,8 +95,8 @@ export const AuthProvider = ({ children }) => {
 
       // Create Firebase account
       const userCredential = await createUserWithEmailAndPassword(
-        auth, 
-        email, 
+        auth,
+        email,
         password
       );
 
@@ -105,8 +133,8 @@ export const AuthProvider = ({ children }) => {
 
       // Sign in with Firebase
       const userCredential = await signInWithEmailAndPassword(
-        auth, 
-        email, 
+        auth,
+        email,
         password
       );
 
@@ -144,29 +172,20 @@ export const AuthProvider = ({ children }) => {
       setError(null);
       setLoading(true);
 
-      // Call backend logout endpoint (optional - for token revocation)
       try {
         await api.logout();
       } catch (err) {
         console.warn('Backend logout failed:', err.message);
-        // Continue with client-side logout even if backend fails
       }
 
-      // Sign out from Firebase
       await firebaseSignOut(auth);
-
-      // Clear local state
+console.log("After logout:", auth.currentUser);
       api.clearToken();
-      setUser(null);
-      setIsAuthenticated(false);
-      setError(null);
+
     } catch (err) {
       console.error('Logout error:', err);
       setError(err.message);
-      // Still clear local state even if logout fails
       api.clearToken();
-      setUser(null);
-      setIsAuthenticated(false);
     } finally {
       setLoading(false);
     }

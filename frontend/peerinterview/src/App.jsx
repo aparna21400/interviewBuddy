@@ -8,29 +8,28 @@ import Matches from './components/Dashboard/Matches.jsx';
 import Credits from './components/Dashboard/Credits.jsx';
 import Schedule from './components/Dashboard/Schedule.jsx';
 import Profile from './components/Dashboard/Profile.jsx';
+// import PrivateRoute from './components/PrivateRoute.jsx';
 
 function App() {
   return (
     <Routes>
-      {/* 2. FIXED: Each page needs a unique path */}
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      {/* <Route element={<PrivateRoute />}> */}
+        <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route index element={<div className="p-8"><h1>Dashboard Overview</h1></div>} />
 
-      {/* 3. Dashboard Section */}
-      <Route path="/dashboard" element={<DashboardLayout />}>
-        <Route index element={<div className="p-8"><h1>Dashboard Overview</h1></div>} />
+          <Route path="profile" element={<Profile />} />
 
-        {/* ADD THIS ROUTE HERE: This connects your Setup Profile button */}
-        <Route path="profile" element={<Profile />} />
+          <Route path="matches" element={<Matches />} />
+          <Route path="credits" element={<Credits />} />
+          <Route path="schedule" element={<Schedule />} />
+          < Route path="settings" element={< Settings />} />
+        </Route>
+      {/* </Route> */}
+    </Routes >
 
-        <Route path="matches" element={<Matches />} />
-        <Route path="credits" element={<Credits />} />
-        <Route path="schedule" element={<Schedule />} />
-        < Route path="settings" element={< Settings />} />
-        {/* <Route path="settings" element={<div className="p-8"><h1>Settings</h1></div>} /> */}
-      </Route>
-    </Routes>
   );
 }
 
