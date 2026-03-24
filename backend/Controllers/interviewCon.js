@@ -1,6 +1,6 @@
 import db from '../config/mysql.js';
 import { validateLevel, validateSkillId, validateDateTime} from '../middleware/validators.js';
-// import {isValid, isFuture} from "date-fns";
+import { createMeetLink } from '../services/googleCalendarService.js';
 
 const cleanupExpiredInterviews = async (userId) => {
   await db.query(
@@ -198,6 +198,42 @@ export const updateInterviewStatus = async (req, res) => {
       return res.status(403).json({ erroror: 'Access denied' });
     }
 
+    let finalMeetLink = meet_link;
+    let eventId = null;
+
+    // Auto-create Meet link when interviewer accepts and has Google Calendar connected
+    if (status === 'accepted' && interview.interviewer_id === user_id) {
+      try {
+        // Check if interviewer has Google Calendar connected
+        const [users] = await db.query(
+          'SELECT google_calendar_connected, email FROM users WHERE id = ?',
+          [user_id]
+        );
+
+        if (users.length && users[0].google_calendar_connected === 1) {
+          // Get interview details for Meet creation
+          const [interviewDetails] = await db.query(
+            `SELECT i.*, u1.name as requester_name, u1.email as requester_email,
+                    u2.name as interviewer_name, u2.email as interviewer_email
+             FROM interviews i
+             JOIN users u1 ON i.requester_id = u1.id
+             JOIN users u2 ON i.interviewer_id = u2.id
+             WHERE i.id = ?`,
+            [id]
+          );
+
+          if (interviewDetails.length && interviewDetails[0].scheduled_time) {
+            const { meetLink, eventId: googleEventId } = await createMeetLink(user_id, interviewDetails[0]);
+            finalMeetLink = meetLink;
+            eventId = googleEventId;
+          }
+        }
+      } catch (meetError) {
+        console.error('Error creating Meet link:', meetError);
+        // Continue without Meet link if creation fails
+      }
+    }
+
     const completed_at = status === 'completed' ? new Date() : null;
 
     await db.query(
@@ -205,9 +241,10 @@ export const updateInterviewStatus = async (req, res) => {
        SET status = ?,
            meet_link = COALESCE(?, meet_link),
            scheduled_time = COALESCE(?, scheduled_time),
-           completed_at = COALESCE(?, completed_at)
+           completed_at = COALESCE(?, completed_at),
+           google_event_id = COALESCE(?, google_event_id)
        WHERE id = ?`,
-      [status, meet_link, scheduled_time, completed_at, id]
+      [status, finalMeetLink, scheduled_time, completed_at, eventId, id]
     );
 
     res.json({ success: true, message: 'Interview status updated' });

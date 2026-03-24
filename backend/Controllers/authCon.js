@@ -235,7 +235,6 @@ export const logout = async (req, res) => {
       });
     }
 
-    // Revoke all refresh tokens for the user
     await admin.auth().revokeRefreshTokens(uid);
 
     res.json({

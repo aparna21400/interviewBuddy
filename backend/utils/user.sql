@@ -38,3 +38,9 @@ ALTER TABLE users
     ADD COLUMN deactivated_at   DATETIME     DEFAULT NULL;
 CREATE INDEX idx_users_firebase_uid ON users(firebase_uid);
 select * from users;
+
+-- Add Google Calendar integration columns
+ALTER TABLE users
+ADD COLUMN google_access_token TEXT,
+ADD COLUMN google_refresh_token TEXT,
+ADD COLUMN google_calendar_connected TINYINT(1) NOT NULL DEFAULT 0;

@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../utils/api';
 import { auth } from '../firebase';
+import GoogleCalendarConnect from './GoogleCalendarConnect';
 
 import { Eye, EyeOff, Save, Trash2, AlertCircle, Bell, Globe, Clock } from 'lucide-react';
 
@@ -67,6 +68,7 @@ const Settings = () => {
     }
   }
 
+
   return (
     <div className="min-h-screen bg-gray-50 p-6 md:p-10  space-y-10">
       <Header />
@@ -104,7 +106,14 @@ const Settings = () => {
           <button type="submit" className="mt-2 flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-lg shadow-md transform transition active:scale-95">
             <Save size={18} /> Update Password
           </button>
+          
         </form>
+        {/* <button
+            onClick={handleLogout}
+            className="mt-2 flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-lg shadow-md transform transition active:scale-95">
+
+            Logout
+          </button> */}
       </Card>
 
       {/* Notifications */}
@@ -125,6 +134,13 @@ const Settings = () => {
         </Section>
       </Card>
 
+      <div className="bg-white p-6 rounded-xl shadow">
+        <h2 className="text-lg font-semibold mb-4">
+          Google Calendar Integration
+        </h2>
+
+        <GoogleCalendarConnect />
+      </div>
       {/* Danger Zone */}
       <DangerZone handleDangerAction={handleDangerAction} />
     </div>
