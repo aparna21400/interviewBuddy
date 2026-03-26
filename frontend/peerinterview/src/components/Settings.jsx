@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../utils/api';
-import { auth } from '../firebase';
+import { auth } from '../components/Firebase.js';
 import GoogleCalendarConnect from './GoogleCalendarConnect';
 
 import { Eye, EyeOff, Save, Trash2, AlertCircle, Bell, Globe, Clock } from 'lucide-react';
