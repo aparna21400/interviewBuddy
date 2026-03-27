@@ -85,3 +85,85 @@ button, a {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+.fc {
+  border: none !important;
+  font-family: "Inter", sans-serif;
+}
+.fc-toolbar-title {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #111827 !important;
+}
+
+.fc-button {
+  background: #f1f5f9 !important;
+  border: none !important;
+  color: #374151 !important;
+  border-radius: 10px !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease;
+}
+
+.fc-button:hover {
+  background: #e2e8f0 !important;
+}
+
+
+.fc-col-header-cell-cushion {
+  color: #64748b !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+.fc .fc-daygrid-day-number {
+  color: #111827 !important;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.fc-day-today {
+  background: #eef2ff !important;
+  border-radius: 12px;
+}
+
+.fc-daygrid-day:hover {
+  background: #f8fafc;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.fc-event {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 2px 6px !important;
+  font-size: 11px !important;
+  font-weight: 500;
+  color: white !important;
+}
+
+.fc-daygrid-event-dot {
+  display: none !important;
+}
+
+.fc-scrollgrid {
+  border: none !important;
+}
+
+
+.fc-theme-standard td,
+.fc-theme-standard th {
+  border: 1px solid #f1f5f9 !important;
+}
+
+.fc-scrollgrid {
+  border-radius: 16px;
+  overflow: hidden;
+}
+.fc-daygrid-body {
+  background: white;
+}
+.fc-daygrid-day-frame {
+  padding: 6px;
+}
