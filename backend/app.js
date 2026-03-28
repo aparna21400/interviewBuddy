@@ -11,8 +11,6 @@ import interviewRoute from "./routes/interviewRoute.js";
 import creditRoute from "./routes/creditRoute.js";
 import settingRoute from "./routes/settingRoute.js";
 import googleAuth from "./routes/googleAuth.js";
-import scheduleRoute from "./routes/scheduleRoute.js";
-import skillsRoute from "./routes/skillsRoute.js";
 
 dotenv.config();
 
@@ -28,7 +26,7 @@ app.use(cors({
     process.env.FRONTEND_URL || "http://localhost:5173"
   ],
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'], 
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
@@ -50,11 +48,6 @@ app.use("/api/user", userRoute);
 app.use("/api/matches", matchRoute);
 app.use("/api/feedback", feedbackRoute);
 app.use("/api/interviews", interviewRoute);
-app.use("/api/credits", creditRoute);
-app.use("/api/google", googleAuth);
-app.use("/api/settings", settingRoute);
-app.use("/api/schedule", scheduleRoute);
-app.use("/api/skills", skillsRoute);
 app.use("/api/credits", creditRoute);
 app.use("/api/google", googleAuth);
 app.use("/api/notifications", settingRoute);
