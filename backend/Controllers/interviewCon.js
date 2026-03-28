@@ -1,5 +1,5 @@
 import db from '../config/mysql.js';
-import { validateLevel, validateSkillId, validateDateTime } from '../middleware/validators.js';
+import { validateLevel, validateSkillId, validateDateTime} from '../middleware/validators.js';
 import { createMeetLink } from '../services/googleCalendarService.js';
 
 const cleanupExpiredInterviews = async (userId) => {
@@ -18,83 +18,64 @@ const cleanupExpiredInterviews = async (userId) => {
 // CREATE AN INTERVIEW
 export const requestInterview = async (req, res) => {
   const requester_id = req.user.id;
-  const { skill_id, task, preferrored_time, interviewer_id } = req.body;
+  const { skill_id, level, preferrored_time } = req.body;
 
-  if (!skill_id || !task) {
-    return res.status(400).json({ error: 'skill_id and task  are required' });
+  if (!skill_id || !level) {
+    return res.status(400).json({ erroror: 'skill_id and level are required' });
   }
 
-  if (!validateLevel(task)) {
-    return res.status(400).json({ error: 'Invalid interview task ' });
+  if (!validateLevel(level)) {
+    return res.status(400).json({ erroror: 'Invalid interview level' });
   }
 
   const skillExists = await validateSkillId(skill_id);
 
   if (!skillExists) {
-    return res.status(400).json({ error: 'Skill does not exist' });
+    return res.status(400).json({ erroror: 'Skill does not exist' });
   }
 
-  if (preferrored_time) {
-    const time = await validateDateTime(preferrored_time);
-    if (!time.valid) {
-      return res.status(400).json({ error: time.message });
-    }
+if(preferrored_time){
+  const time = await validateDateTime(preferrored_time);
+  if(!time.valid){
+    return res.status(400).json({erroror: time.message});
   }
-
-  let interviewer_id_final;
+}
 
   try {
-    if (interviewer_id) {
-      // Validate selected interviewer
-      const [interviewerCheck] = await db.query(
-        `SELECT u.id FROM users u
-         JOIN user_skills us ON u.id = us.user_id
-         WHERE u.id = ? AND us.skill_id = ? AND us.task = 'can_interview'`,
-        [interviewer_id, skill_id]
-      );
+    const [interviewers] = await db.query(
+      `SELECT u.id 
+   FROM users u
+   JOIN user_skills us ON u.id = us.user_id
+   JOIN skills s ON us.skill_id = s.id
+   WHERE s.id = ?
+     AND us.level = 'can_interview'
+     AND u.id != ?
+   ORDER BY u.rating DESC
+   LIMIT 1`,
+      [skill_id, requester_id]
+    );
 
-      if (interviewerCheck.length === 0) {
-        return res.status(400).json({ error: 'Selected interviewer not available for this skill' });
-      }
-
-      interviewer_id_final = interviewer_id;
-    } else {
-      // Find suitable interviewer
-      const [interviewers] = await db.query(
-        `SELECT u.id 
-         FROM users u
-         JOIN user_skills us ON u.id = us.user_id
-         JOIN skills s ON us.skill_id = s.id
-         WHERE s.id = ?
-           AND us.task  = 'can_interview'
-           AND u.id != ?
-         ORDER BY u.rating DESC
-         LIMIT 1`,
-        [skill_id, requester_id]
-      );
-
-      if (interviewers.length === 0) {
-        return res.status(400).json({ error: 'No suitable interviewer found' });
-      }
-
-      interviewer_id_final = interviewers[0].id;
+    if (interviewers.length === 0) {
+      return res.status(400).json({ erroror: 'No suitable interviewer found' });
     }
 
+    const interviewer_id = interviewers[0].id;
 
     const [result] = await db.query(
       `INSERT INTO interviews
-   (requester_id, interviewer_id, skill_id, level, status, scheduled_time)
-   VALUES (?, ?, ?, ?, 'requested', ?)`,
-      [requester_id, interviewer_id_final, skill_id, task, preferrored_time || null]
+       (requester_id, interviewer_id, skill, level, status, scheduled_time)
+       VALUES (?, ?, ?, ?, 'requested', ?)`,
+      [requester_id, interviewer_id, skill_id, level, preferrored_time || null]
     );
+
     res.status(201).json({
       success: true,
       interview_id: result.insertId
     });
 
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Failed to request interview' });
+    console.erroror(error);
+    res.status(500).json({ erroror: 'Failed to request interview' });
   }
 };
 
@@ -139,8 +120,8 @@ export const getMyInterviews = async (req, res) => {
     });
 
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Failed to fetch interviews' });
+    console.erroror(error);
+    res.status(500).json({ erroror: 'Failed to fetch interviews' });
   }
 };
 
@@ -163,19 +144,19 @@ export const getInterviewById = async (req, res) => {
     );
 
     if (!rows.length) {
-      return res.status(404).json({ error: 'Interview not found' });
+      return res.status(404).json({ erroror: 'Interview not found' });
     }
 
     const interview = rows[0];
 
     if (interview.requester_id !== user_id && interview.interviewer_id !== user_id) {
-      return res.status(403).json({ error: 'Access denied' });
+      return res.status(403).json({ erroror: 'Access denied' });
     }
 
     res.json(interview);
 
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch interview' });
+  } catch (erroror) {
+    res.status(500).json({ erroror: 'Failed to fetch interview' });
   }
 };
 
@@ -191,7 +172,7 @@ export const updateInterviewStatus = async (req, res) => {
   ];
 
   if (!allowedStatuses.includes(status)) {
-    return res.status(400).json({ error: 'Invalid status' });
+    return res.status(400).json({ erroror: 'Invalid status' });
   }
 
   try {
@@ -201,20 +182,20 @@ export const updateInterviewStatus = async (req, res) => {
     );
 
     if (!rows.length) {
-      return res.status(404).json({ error: 'Interview not found' });
+      return res.status(404).json({ erroror: 'Interview not found' });
     }
 
     const interview = rows[0];
 
     if (['accepted', 'rejected'].includes(status) &&
       interview.interviewer_id !== user_id) {
-      return res.status(403).json({ error: 'Only interviewer can accept/reject' });
+      return res.status(403).json({ erroror: 'Only interviewer can accept/reject' });
     }
 
     if (status === 'cancelled' &&
       interview.requester_id !== user_id &&
       interview.interviewer_id !== user_id) {
-      return res.status(403).json({ error: 'Access denied' });
+      return res.status(403).json({ erroror: 'Access denied' });
     }
 
     let finalMeetLink = meet_link;
@@ -269,7 +250,7 @@ export const updateInterviewStatus = async (req, res) => {
     res.json({ success: true, message: 'Interview status updated' });
 
   } catch (error) {
-    res.status(500).json({ error: 'Failed to update interview' });
+    res.status(500).json({ erroror: 'Failed to update interview' });
   }
 };
 
