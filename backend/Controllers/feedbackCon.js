@@ -50,4 +50,25 @@ export const submitFeedback = async (req, res) => {
         }
         res.status(500).json({ error: 'Failed to submit feedback' });
     }
+
+};
+export const getFeedback = async (req, res) => {
+    try {
+        const user_id = req.user.id;
+        const [rows] = await db.query(
+            `SELECT f.*, 
+        u1.name AS given_by_name, 
+        u2.name AS given_to_name
+       FROM feedback f
+       JOIN users u1 ON f.reviewer_id = u1.id
+       JOIN users u2 ON f.reviewee_id = u2.id
+       WHERE f.reviewer_id = ? OR f.reviewee_id = ?
+       ORDER BY f.created_at DESC`,
+            [user_id, user_id]
+        );
+        res.json({ success: true, data: rows });
+    } catch (error) {
+        console.error('getFeedback error:', error);
+        res.status(500).json({ error: 'Failed to fetch feedback' });
+    }
 };
