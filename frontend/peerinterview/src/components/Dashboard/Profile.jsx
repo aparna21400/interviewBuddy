@@ -1,21 +1,63 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useOutletContext } from "react-router-dom";
 import { Camera, Save, MapPin, Globe, CreditCard } from 'lucide-react';
+import api from '../../utils/api';
 
 const Profile = () => {
   const [user, setUser] = useOutletContext();
-  
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
     email: "",
     phone: "",
-    bio: "",
+    college : "",
     country: "",
     cityState: "",
     postalCode: "",
     taxId: ""
   });
+  const [allSkills, setAllSkills] = useState([]);
+  const [userSkills, setUserSkills] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [profileRes, skillsRes, userSkillsRes] = await Promise.all([
+          api.getProfile(),
+          api.request('/skills', { method: 'GET' }),
+          api.request('/skills/user', { method: 'GET' })
+        ]);
+        if (profileRes.success) {
+          const profile = profileRes.user;
+          const nameParts = profile.displayName.split(' ');
+          setFormData({
+            firstName: nameParts[0] || '',
+            lastName: nameParts.slice(1).join(' ') || '',
+            email: profile.email || '',
+            phone: '',
+            college : profile.linkedin_url || '',
+            country: '',
+            cityState: profile.college || '',
+            postalCode: '',
+            taxId: ''
+          });
+        }
+        if (skillsRes.success) {
+          setAllSkills(skillsRes.skills);
+        }
+        if (userSkillsRes.success) {
+          setUserSkills(userSkillsRes.skills);
+        }
+      } catch (err) {
+        setError(err.response?.data?.message || 'Failed to load profile');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -29,11 +71,57 @@ const Profile = () => {
     }
   };
 
+  const handleSave = async () => {
+    try {
+      const displayName = `${formData.firstName} ${formData.lastName}`.trim();
+      const res = await api.updateProfile(displayName);
+      if (res.success) {
+        alert('Profile updated successfully!');
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to update profile');
+    }
+  };
+
+  const handleAddSkill = async (skillId) => {
+    try {
+      const res = await api.request('/skills/user', {
+        method: 'POST',
+        body: { skillId }
+      });
+      if (res.success) {
+        const skill = allSkills.find(s => s.id === skillId);
+        setUserSkills(prev => [...prev, skill]);
+      }
+    } catch (err) {
+      alert('Failed to add skill');
+    }
+  };
+
+  const handleRemoveSkill = async (skillId) => {
+    try {
+      const res = await api.request(`/skills/user/${skillId}`, {
+        method: 'DELETE'
+      });
+      if (res.success) {
+        setUserSkills(prev => prev.filter(s => s.id !== skillId));
+      }
+    } catch (err) {
+      alert('Failed to remove skill');
+    }
+  };
+
+  if (loading) return <div className="max-w-4xl mx-auto p-8">Loading...</div>;
+  if (error) return <div className="max-w-4xl mx-auto p-8 text-red-500">{error}</div>;
+
   return (
     <div className="max-w-4xl mx-auto p-8 space-y-8 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-black text-[#0f172a]">My Profile</h1>
-        <button className="flex items-center gap-2 px-6 py-3 bg-[#0f172a] hover:bg-pink-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-pink-500/20 active:scale-95 text-xs uppercase tracking-widest">
+        <button 
+          onClick={handleSave}
+          className="flex items-center gap-2 px-6 py-3 bg-[#0f172a] hover:bg-pink-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-pink-500/20 active:scale-95 text-xs uppercase tracking-widest"
+        >
           <Save size={16} /> Save Changes
         </button>
       </div>
@@ -54,7 +142,7 @@ const Profile = () => {
             {formData.firstName || formData.lastName ? `${formData.firstName} ${formData.lastName}` : "Your Name"}
           </h2>
           <p className="text-pink-500 font-bold text-sm uppercase tracking-wider italic">
-            {formData.bio || "e.g. Team Manager"}
+            {formData.college  || "e.g. Team Manager"}
           </p>
         </div>
       </div>
@@ -69,7 +157,7 @@ const Profile = () => {
             { label: "Last Name", name: "lastName", placeholder: "e.g. Doe" },
             { label: "Email Address", name: "email", placeholder: "e.g. John51doe@gmail.com" },
             { label: "Phone", name: "phone", placeholder: "e.g. 78468*****" },
-            { label: "Bio", name: "bio", placeholder: "e.g. Team Manager" }
+            { label: "college ", name: "college ", placeholder: "e.g. IIT madras" }
           ].map((field) => (
             <div key={field.name} className="space-y-2">
               <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{field.label}</label>
@@ -109,6 +197,38 @@ const Profile = () => {
               />
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Skills Section */}
+      <div className="bg-white rounded-[35px] p-10 border border-slate-50 shadow-sm space-y-10">
+        <h3 className="text-sm font-black text-[#0f172a] uppercase tracking-[0.25em] border-l-4 border-pink-500 pl-4">Skills</h3>
+        <div className="space-y-6">
+          <div>
+            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Your Skills</label>
+            <div className="flex flex-wrap gap-2 mt-2">
+              {userSkills.map(skill => (
+                <span key={skill.id} className="px-3 py-1 bg-pink-100 text-pink-800 rounded-full text-sm flex items-center gap-1">
+                  {skill.name}
+                  <button onClick={() => handleRemoveSkill(skill.id)} className="text-pink-600 hover:text-pink-800">×</button>
+                </span>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Add Skills</label>
+            <div className="flex flex-wrap gap-2 mt-2">
+              {allSkills.filter(skill => !userSkills.some(us => us.id === skill.id)).map(skill => (
+                <button
+                  key={skill.id}
+                  onClick={() => handleAddSkill(skill.id)}
+                  className="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-sm hover:bg-pink-100 hover:text-pink-800"
+                >
+                  + {skill.name}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>

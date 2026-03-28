@@ -1,8 +1,39 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Search, Bell, Sun } from "lucide-react";
+import { auth } from '../../components/Firebase.js';
+import api from '../../utils/api.js';
 
 const Topbar = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [user, setUser] = useState("");
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged(async (firebaseUser) => {
+      if (firebaseUser) {
+        try {
+          const data = await api.request('/auth/login', { method: 'POST' });
+          if (data.success) {
+            setUser(data.user); // includes displayName from MySQL
+          }
+        } catch (error) {
+          console.error('Login error:', error);
+        }
+      } else {
+        setUser(null);
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await auth.signOut();
+      // The auth state change will be handled by the useEffect
+      window.location.href = '/login';
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
+  };
 
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
@@ -14,7 +45,7 @@ const Topbar = () => {
     <header className="h-20 bg-gray flex items-center justify-between px-8 sticky top-0 z-10">
       <div>
         <h1 className="text-2xl font-bold text-gray-800">PeerInterview</h1>
-        <p className="text-sm text-gray-500">Welcome back, Sarah!</p>
+        <p className="text-sm text-gray-500">Welcome back, {user?.displayName || user?.name || 'User'}!</p>
       </div>
 
       <div className="flex items-center gap-6">
@@ -33,7 +64,7 @@ const Topbar = () => {
         </div>
 
         <button
-          // onClick={handleLogout}
+          onClick={handleLogout}
           className="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 sm:w-auto rounded-xl font-medium flex items-center gap-2 transition-colors active:scale-95"
         >
           <span className="text-xl" /> Logout

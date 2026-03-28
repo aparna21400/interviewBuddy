@@ -27,7 +27,7 @@ Thumbs.db
 *.swp
 *.swo
 
-firebase-adminsdk*.json
+
 backend/Servicekey.json
 
 # =========================
@@ -67,8 +67,7 @@ coverage/
 
 # Firebase / Google credentials
 backend/serviceAccountKey.json
-serviceAccountKey*.json
-firebase-adminsdk*.json
+frontend/Firebase.js
 google-credentials.json
 
 # Tokens (if stored anywhere)
