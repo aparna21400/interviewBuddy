@@ -74,7 +74,7 @@ const Schedule = () => {
       date: "Feb 1, 2026",
       time: "4:00 PM",
       status: "Completed",
-      statusColor: "text-[#2cc6b3] bg-[#e6f6f4]",
+      statusColor: "text-teal-500 bg-[#e6f6f4]",
       avatar: "https://ui-avatars.com/api/?name=Emma+Wilson&background=2cc6b3&color=fff"
     }
   ]);
@@ -168,12 +168,16 @@ const Schedule = () => {
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h2 className="text-2xl font-bold text-gray-800 tracking-tight">Schedule</h2>
+          <h2 className="text-2xl font-bold tracking-tight 
+            bg-gradient-to-r from-teal-400 via-cyan-500 to-blue-500 
+            bg-clip-text text-transparent">
+          Schedule
+          </h2>
           <p className="text-gray-400 text-sm mt-1">Manage your upcoming and past interviews</p>
         </div>
         <button
           onClick={handleRequestInterview}
-          className="flex items-center gap-2 px-5 py-2.5 bg-[#2cc6b3] text-white rounded-2xl text-sm font-bold shadow-lg shadow-[#2cc6b3]/20 hover:scale-105 transition-all"
+          className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-teal-400 to-blue-500 hover:from-teal-500 hover:to-blue-600 text-white rounded-2xl text-sm font-bold shadow-lg shadow-[#2cc6b3]/20 hover:scale-105 transition-all"
         >
           <Plus size={18} /> Request New Interview
         </button>
@@ -203,7 +207,7 @@ const Schedule = () => {
     onClick={() => setActiveTab(tab)}
     className={`px-5 py-2 rounded-xl text-xs font-bold transition-all border ${
       activeTab === tab
-        ? "bg-[#2cc6b3] text-white border-[#2cc6b3]"
+        ? "bg-gradient-to-r from-teal-400 to-blue-500 hover:from-teal-500 hover:to-blue-600 text-white border-[#2cc6b3]"
         : "bg-white text-gray-400"
     }`}
   >
@@ -252,7 +256,7 @@ const Schedule = () => {
               </button>
             ) : (
               <div className="flex gap-2">
-                <button className="flex-1 py-3.5 bg-[#2cc6b3] text-white rounded-2xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#2cc6b3]/20 hover:scale-[1.02] transition-all">
+                <button className="flex-1 py-3.5 bg-gradient-to-r from-teal-400 to-blue-500 hover:from-teal-500 hover:to-blue-600 text-white rounded-2xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#2cc6b3]/20 hover:scale-[1.02] transition-all">
                   <Video size={16} /> Join Interview
                 </button>
                 <button className="p-3.5 bg-[#f8fafb] text-gray-400 rounded-2xl hover:bg-gray-100 transition-all">
@@ -342,7 +346,7 @@ const Schedule = () => {
 
               <button
                 type="submit"
-                className="w-full py-3 bg-[#2cc6b3] text-white rounded-xl font-bold"
+                className="w-full py-3 bg-gradient-to-r from-teal-400 to-blue-500 hover:from-teal-500 hover:to-blue-600 text-white rounded-xl font-bold"
               >
                 Submit Request
               </button>
@@ -384,7 +388,7 @@ const Schedule = () => {
                 href={meetLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#2cc6b3] text-white rounded-xl font-bold hover:bg-[#25b5a3] transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-teal-400 to-blue-500 hover:from-teal-500 hover:to-blue-600 text-white rounded-xl font-bold hover:bg-[#25b5a3] transition-colors"
               >
                 <ExternalLink size={16} /> Join Meet
               </a>

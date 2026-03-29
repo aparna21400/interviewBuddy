@@ -9,7 +9,7 @@ const Topbar = ({ user }) => {
   };
 
   return (
-    <header className="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-8 sticky top-0 z-10">
+    <header className="h-20 bg-gradient-to-r from-[#e6f6f4] via-white to-[#e6f6f4] border-b border-gray-100 flex items-center justify-between px-8 sticky top-0 z-10">
 
       <div>
         <h1 className="text-2xl font-bold text-gray-800">PeerInterview</h1>
@@ -34,10 +34,13 @@ const Topbar = ({ user }) => {
         </div>
 
         <button
-          className="bg-[#2cc6b3] hover:bg-[#25a898] text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-2"
+         className="px-5 py-2.5 rounded-xl font-medium flex items-center gap-2 text-white
+          bg-gradient-to-r from-teal-400 via-cyan-500 to-blue-500
+         hover:from-teal-500 hover:via-cyan-600 hover:to-blue-600
+          shadow-md hover:shadow-xl hover:scale-105 transition-all duration-300"
         >
-          <span className="text-xl">+</span> Start New Interview
-        </button>
+  <span className="text-xl">+</span> Start New Interview
+</button>
 
       </div>
     </header>

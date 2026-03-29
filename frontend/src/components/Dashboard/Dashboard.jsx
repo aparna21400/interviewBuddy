@@ -15,9 +15,8 @@ import {
 
 const Dashboard = () => {
   const context = useOutletContext();
-  const user = context?.[0] || { name: "User" };
+  
 
-  // 🔥 Greeting
   const [greeting, setGreeting] = useState("");
 
   useEffect(() => {
@@ -33,23 +32,19 @@ const Dashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // 🔥 EVENTS STATE
   const [events, setEvents] = useState([
     { title: "Mock Interview", date: "2026-03-26", time: "10:00" },
   ]);
 
-  // 🔥 MODAL STATE
   const [showModal, setShowModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState("");
   const [newEvent, setNewEvent] = useState({ title: "", time: "" });
 
-  // 🔥 HANDLE DATE CLICK
   const handleDateClick = (info) => {
     setSelectedDate(info.dateStr);
     setShowModal(true);
   };
 
-  // 🔥 ADD EVENT
   const addEvent = () => {
     if (!newEvent.title || !newEvent.time) return;
 
@@ -64,7 +59,6 @@ const Dashboard = () => {
     setNewEvent({ title: "", time: "" });
   };
 
-  // 🔥 UPCOMING EVENTS
   const upcomingEvents = useMemo(() => {
     return events
       .filter((e) => new Date(e.date) >= new Date().setHours(0, 0, 0, 0))
@@ -73,21 +67,20 @@ const Dashboard = () => {
 
   const nextEvent = upcomingEvents[0];
 
-  // 🔥 STATS
   const stats = [
-    { label: "Rating", value: "4.6", icon: <Star />, color: "bg-yellow-100 text-yellow-600" },
-    { label: "Interviews", value: "18", icon: <Users />, color: "bg-teal-100 text-teal-600" },
-    { label: "Credits", value: "12", icon: <Coins />, color: "bg-purple-100 text-purple-600" },
-    { label: "Hours", value: "125", icon: <Clock />, color: "bg-orange-100 text-orange-600" },
+    { label: "Rating", value: "4.6", icon: <Star />, color: "from-yellow-400 to-yellow-500" },
+    { label: "Interviews", value: "18", icon: <Users />, color: "from-teal-400 to-teal-500" },
+    { label: "Credits", value: "12", icon: <Coins />, color: "from-purple-400 to-purple-500" },
+    { label: "Hours", value: "125", icon: <Clock />, color: "from-orange-400 to-orange-500" },
   ];
 
   return (
-    <div className="p-6 lg:p-10 bg-slate-50 min-h-screen space-y-8">
+    <div className="p-6 lg:p-10 space-y-8">
 
       {/* HEADER */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">
-          {greeting}, {user.name || "User"} 👋
+        <h1 className="text-3xl font-bold bg-gradient-to-r from-teal-500 to-blue-500 bg-clip-text text-transparent">
+          {greeting}, {user.name} 👋
         </h1>
         <p className="text-sm text-slate-500">
           Manage your interviews and stay consistent 🚀
@@ -97,8 +90,11 @@ const Dashboard = () => {
       {/* STATS */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
         {stats.map((item, i) => (
-          <div key={i} className="bg-white p-5 rounded-2xl shadow-sm border hover:shadow-md transition">
-            <div className={`w-10 h-10 flex items-center justify-center rounded-lg mb-3 ${item.color}`}>
+          <div
+            key={i}
+            className="bg-white/70 backdrop-blur-md border border-white/40 rounded-2xl p-5 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+          >
+            <div className={`w-10 h-10 flex items-center justify-center rounded-xl mb-3 text-white bg-gradient-to-r ${item.color}`}>
               {item.icon}
             </div>
             <h3 className="text-xl font-bold text-slate-900">{item.value}</h3>
@@ -115,7 +111,7 @@ const Dashboard = () => {
 
           {/* NEXT EVENT */}
           {nextEvent && (
-            <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white p-6 rounded-2xl shadow">
+            <div className="bg-gradient-to-r from-teal-500 to-blue-600 text-white p-6 rounded-2xl shadow-lg">
               <p className="text-xs opacity-80">NEXT MEETING</p>
               <h2 className="text-lg font-semibold">{nextEvent.title}</h2>
               <p className="text-sm mt-1">
@@ -125,9 +121,9 @@ const Dashboard = () => {
           )}
 
           {/* CALENDAR */}
-          <div className="bg-white p-6 rounded-2xl shadow-sm border">
+          <div className="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-md border border-white/50">
             <div className="flex items-center gap-2 mb-4">
-              <CalendarDays size={18} className="text-indigo-500" />
+              <CalendarDays size={18} className="text-blue-500" />
               <h2 className="font-semibold text-slate-900">
                 Interview Calendar
               </h2>
@@ -144,7 +140,7 @@ const Dashboard = () => {
         </div>
 
         {/* RIGHT */}
-        <div className="bg-white p-6 rounded-2xl shadow-sm border flex flex-col">
+        <div className="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-md border border-white/50 flex flex-col">
 
           <h2 className="font-semibold text-slate-900 mb-4">
             Upcoming Meetings
@@ -153,7 +149,10 @@ const Dashboard = () => {
           <div className="space-y-4 flex-1">
             {upcomingEvents.length > 0 ? (
               upcomingEvents.map((event, i) => (
-                <div key={i} className="p-4 border rounded-xl hover:shadow-md transition">
+                <div
+                  key={i}
+                  className="p-4 rounded-xl bg-white/70 hover:shadow-md transition"
+                >
                   <p className="font-semibold text-slate-800 text-sm">
                     {event.title}
                   </p>
@@ -171,7 +170,7 @@ const Dashboard = () => {
 
           <button
             onClick={() => setShowModal(true)}
-            className="mt-6 py-3 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-indigo-600 transition"
+            className="mt-6 py-3 bg-gradient-to-r from-teal-500 to-blue-600 text-white rounded-xl text-sm font-semibold hover:opacity-90 transition"
           >
             + Schedule Meeting
           </button>
@@ -179,7 +178,7 @@ const Dashboard = () => {
       </div>
 
       {/* WEEKLY PROGRESS */}
-      <div className="bg-white p-6 rounded-2xl shadow-sm border">
+      <div className="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-md border border-white/50">
         <div className="flex items-center gap-3 mb-4">
           <Target className="text-teal-500" />
           <h2 className="font-semibold text-slate-900">
@@ -187,8 +186,8 @@ const Dashboard = () => {
           </h2>
         </div>
 
-        <div className="w-full h-3 bg-slate-200 rounded-full">
-          <div className="h-3 bg-teal-500 rounded-full w-[60%]" />
+        <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+          <div className="h-3 bg-gradient-to-r from-teal-400 to-blue-500 w-[60%]" />
         </div>
 
         <p className="text-xs text-slate-500 mt-2">
@@ -197,7 +196,7 @@ const Dashboard = () => {
       </div>
 
       {/* STREAK */}
-      <div className="bg-white p-6 rounded-2xl shadow-sm border flex justify-between items-center">
+      <div className="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-md border border-white/50 flex justify-between items-center">
         <div className="flex items-center gap-3">
           <Flame className="text-orange-500" />
           <div>
@@ -210,15 +209,17 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <h2 className="text-2xl font-bold">5 days</h2>
+        <h2 className="text-2xl font-bold text-slate-900">5 days</h2>
       </div>
 
-      
+      {/* MODAL */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-black p-6 rounded-2xl w-80 shadow-xl space-y-4">
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-2xl w-80 shadow-xl space-y-4">
 
-            <h2 className="text-lg font-semibold">Schedule Meeting</h2>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Schedule Meeting
+            </h2>
             <p className="text-sm text-slate-500">{selectedDate}</p>
 
             <input
@@ -228,7 +229,7 @@ const Dashboard = () => {
               onChange={(e) =>
                 setNewEvent({ ...newEvent, title: e.target.value })
               }
-              className="w-full p-3 border rounded-xl text-sm"
+              className="w-full p-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
 
             <input
@@ -237,20 +238,20 @@ const Dashboard = () => {
               onChange={(e) =>
                 setNewEvent({ ...newEvent, time: e.target.value })
               }
-              className="w-full p-3 border rounded-xl text-sm"
+              className="w-full p-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
 
             <div className="flex gap-3">
               <button
                 onClick={() => setShowModal(false)}
-                className="flex-1 py-2 bg-slate-100 text-black rounded-xl"
+                className="flex-1 py-2 bg-slate-100 rounded-xl"
               >
                 Cancel
               </button>
 
               <button
                 onClick={addEvent}
-                className="flex-1 py-2 bg-blue-900 text-white rounded-xl"
+                className="flex-1 py-2 bg-gradient-to-r from-teal-500 to-blue-600 text-white rounded-xl"
               >
                 Save
               </button>
