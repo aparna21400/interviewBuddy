@@ -8,6 +8,8 @@ import Matches from './components/Dashboard/Matches.jsx';
 import Credits from './components/Dashboard/Credits.jsx';
 import Schedule from './components/Dashboard/Schedule.jsx';
 import Profile from './components/Dashboard/Profile.jsx';
+import Feedback from './components/Feedback.jsx';
+// import Dashboard from './components/Dashboard/DashboardMain.jsx';
 // import PrivateRoute from './components/PrivateRoute.jsx';
 
 function App() {
@@ -18,13 +20,14 @@ function App() {
       <Route path="/register" element={<Register />} />
       {/* <Route element={<PrivateRoute />}> */}
         <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<div className="p-8"><h1>Dashboard Overview</h1></div>} />
+          {/* <Route path="dashboardMain" element={<Dashboard />} /> */}
 
           <Route path="profile" element={<Profile />} />
 
           <Route path="matches" element={<Matches />} />
           <Route path="credits" element={<Credits />} />
           <Route path="schedule" element={<Schedule />} />
+          <Route path="feedback" element={<Feedback />} />
           < Route path="settings" element={< Settings />} />
         </Route>
       {/* </Route> */}

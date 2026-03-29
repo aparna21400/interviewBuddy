@@ -1,0 +1,131 @@
+import express from 'express';
+import db from '../config/mysql.js';
+import verifyToken from '../middleware/auth.js';
+
+const router = express.Router();
+
+// All routes require authentication
+router.use(verifyToken);
+
+// GET /api/skills — return all available skills from skills table
+router.get('/', async (req, res) => {
+  try {
+    const [skills] = await db.query('SELECT * FROM skills WHERE is_active = 1 ORDER BY name');
+    res.json({
+      success: true,
+      skills: skills
+    });
+  } catch (error) {
+    console.error('Error fetching skills:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch skills',
+      error: error.message
+    });
+  }
+});
+
+// GET /api/skills/user — return skills for the logged-in user (from user_skills table)
+router.get('/user', async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const [userSkills] = await db.query(
+      `SELECT s.* FROM skills s
+       JOIN user_skills us ON s.id = us.skill_id
+       WHERE us.user_id = ? AND s.is_active = 1
+       ORDER BY s.name`,
+      [userId]
+    );
+    res.json({
+      success: true,
+      skills: userSkills
+    });
+  } catch (error) {
+    console.error('Error fetching user skills:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch user skills',
+      error: error.message
+    });
+  }
+});
+
+// POST /api/skills/user — add a skill to logged-in user { skillId }
+router.post('/user', async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { skillId } = req.body;
+
+    if (!skillId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Skill ID is required'
+      });
+    }
+
+    // Check if skill exists
+    const [skillCheck] = await db.query('SELECT id FROM skills WHERE id = ? AND is_active = 1', [skillId]);
+    if (skillCheck.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Skill not found'
+      });
+    }
+
+    // Check if user already has this skill
+    const [existing] = await db.query('SELECT id FROM user_skills WHERE user_id = ? AND skill_id = ?', [userId, skillId]);
+    if (existing.length > 0) {
+      return res.status(409).json({
+        success: false,
+        message: 'Skill already added to user'
+      });
+    }
+
+    // Add skill to user
+    await db.query('INSERT INTO user_skills (user_id, skill_id) VALUES (?, ?)', [userId, skillId]);
+
+    res.json({
+      success: true,
+      message: 'Skill added successfully'
+    });
+  } catch (error) {
+    console.error('Error adding user skill:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to add skill',
+      error: error.message
+    });
+  }
+});
+
+// DELETE /api/skills/user/:skillId — remove a skill from logged-in user
+router.delete('/user/:skillId', async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { skillId } = req.params;
+
+    // Remove skill from user
+    const [result] = await db.query('DELETE FROM user_skills WHERE user_id = ? AND skill_id = ?', [userId, skillId]);
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Skill not found for user'
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Skill removed successfully'
+    });
+  } catch (error) {
+    console.error('Error removing user skill:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to remove skill',
+      error: error.message
+    });
+  }
+});
+
+export default router;
