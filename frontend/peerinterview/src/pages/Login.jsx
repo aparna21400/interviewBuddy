@@ -1,9 +1,10 @@
 import React from 'react';
 import AuthModal from '../components/AuthModal';
 import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import ApiClient from "../utils/api.js";
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../firebase.js';
+import { auth } from '../components/Firebase.js';
 
 const Login = () => {
   const navigate = useNavigate();

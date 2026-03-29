@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../utils/api';
-import { auth } from '../firebase';
+import { auth } from '../components/Firebase.js';
 import GoogleCalendarConnect from './GoogleCalendarConnect';
 
 import { Eye, EyeOff, Save, Trash2, AlertCircle, Bell, Globe, Clock } from 'lucide-react';
@@ -187,7 +187,7 @@ const ToggleItem = ({ title, desc, active, onToggle }) => (
       <p className="font-semibold text-gray-900">{title}</p>
       <p className="text-sm text-gray-500">{desc}</p>
     </div>
-    <button onClick={onToggle} className={`relative inline-flex h-7 w-12 rounded-full transition-all duration-300 shadow-inner ${active ? 'bg-indigo-600' : 'bg-gray-300'}`}>
+    <button onClick={onToggle} className={`relative inline-flex h-7 w-12 rounded-full transition-all duration-300 shadow-inner ${active ? 'bg-green-600' : 'bg-gray-300'}`}>
       <span className={`inline-block h-5 w-5 rounded-full bg-white transform transition-transform duration-300 ${active ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>
   </div>
