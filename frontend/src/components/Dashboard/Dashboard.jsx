@@ -15,7 +15,7 @@ import {
 
 const Dashboard = () => {
   const context = useOutletContext();
-  
+  const user = context?.[0] || { name: "User" };
 
   const [greeting, setGreeting] = useState("");
 
@@ -80,7 +80,7 @@ const Dashboard = () => {
       {/* HEADER */}
       <div>
         <h1 className="text-3xl font-bold bg-gradient-to-r from-teal-500 to-blue-500 bg-clip-text text-transparent">
-          {greeting}, {user.name} 👋
+          {greeting}
         </h1>
         <p className="text-sm text-slate-500">
           Manage your interviews and stay consistent 🚀
