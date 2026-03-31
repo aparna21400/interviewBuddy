@@ -16,7 +16,7 @@ export const getProfile = async (req, res) => {
 
     // Get fresh data from database
     const [users] = await db.query(
-      'SELECT * FROM users WHERE id = ?',
+      'SELECT id, email, name as displayName, firebase_uid, role FROM users WHERE id = ?',
       [user.id]
     );
 
@@ -36,6 +36,7 @@ export const getProfile = async (req, res) => {
         email: userData.email,
         displayName: userData.name,
         firebase_uid: userData.firebase_uid,
+        role: userData.role || 'requester',
         created_at: userData.created_at,
       },
     });
@@ -51,7 +52,7 @@ export const getProfile = async (req, res) => {
 
 export const updateProfile = async (req, res) => {
   try {
-    const { displayName } = req.body;
+    const { displayName, role } = req.body;
     const user = req.user;
 
     if (!user) {
@@ -61,22 +62,37 @@ export const updateProfile = async (req, res) => {
       });
     }
 
-    if (!displayName) {
+    const updateFields = [];
+    const updateValues = [];
+
+    if (displayName) {
+      updateFields.push('name = ?');
+      updateValues.push(displayName);
+    }
+
+    if (role && ['requester', 'interviewer'].includes(role)) {
+      updateFields.push('role = ?');
+      updateValues.push(role);
+    }
+
+    if (updateFields.length === 0) {
       return res.status(400).json({
         success: false,
-        message: 'Display name is required',
+        message: 'No valid fields to update',
       });
     }
 
+    updateValues.push(user.id);
+
     // Update user in database
     await db.query(
-      'UPDATE users SET name = ? WHERE id = ?',
-      [displayName, user.id]
+      `UPDATE users SET ${updateFields.join(', ')} WHERE id = ?`,
+      updateValues
     );
 
     // Fetch updated user
     const [updatedUsers] = await db.query(
-      'SELECT * FROM users WHERE id = ?',
+      'SELECT id, email, name as displayName, firebase_uid, role FROM users WHERE id = ?',
       [user.id]
     );
 
@@ -90,6 +106,7 @@ export const updateProfile = async (req, res) => {
         email: userData.email,
         displayName: userData.name,
         firebase_uid: userData.firebase_uid,
+        role: userData.role || 'requester',
       },
     });
   } catch (error) {

@@ -195,20 +195,25 @@ class ApiClient {
   }
 
   // Interview endpoints
-  async requestInterview(interviewerId, skillId, task, preferredTime) {
+  async requestInterview(skillId, level, preferredTime) {
     return this.request('/interviews/request', {
       method: 'POST',
-      body: { interviewer_id: interviewerId, skill_id: skillId, task, preferrored_time: preferredTime },
+      body: {
+        skill_id: skillId,
+        level: String(level).toLowerCase(),
+        preferred_time: preferredTime,
+      },
     });
   }
+
   async getMyInterviews() {
     return this.request('/interviews/user', { method: 'GET' });
   }
 
-  async updateInterviewStatus(id, status) {
+  async updateInterviewStatus(id, payload) {
     return this.request(`/interviews/${id}/status`, {
       method: 'PATCH',
-      body: { status },
+      body: payload,
     });
   }
 }

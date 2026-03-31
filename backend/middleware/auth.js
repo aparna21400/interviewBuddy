@@ -1,17 +1,6 @@
 import admin from '../config/firebase.js';
 import db from '../config/mysql.js';
 
-/**
- * Middleware to verify Firebase ID token from Authorization header
- * Extracts and validates the Firebase token
- * Loads user data from database and attaches to req.user
- * 
- * Usage: app.use(verifyToken) or router.use(verifyToken)
- * 
- * Expected header: Authorization: Bearer <firebase_token>
- * 
- * req.user will contain: { id, firebase_uid, email, ...userData }
- */
 export const verifyToken = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
