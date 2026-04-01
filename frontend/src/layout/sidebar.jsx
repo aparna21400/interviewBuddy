@@ -4,12 +4,13 @@ import {
   LayoutDashboard, Users, Calendar, UserPlus,
   Coins, MessageSquare, Settings, ChevronLeft, ChevronRight
 } from "lucide-react";
+import { useState } from "react";
 import logo from "../assets/logo.png";
 const Sidebar = ({ user }) => {
   const hasProfile = user && user.name;
   const displayName = user?.name;
   const displayUni = user?.university;
-
+  const [collapsed, setCollapsed] = useState(false); 
   const menuItems = [
     { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard" },
     { icon: Users, label: "Matches", path: "/dashboard/matches" },
@@ -24,9 +25,7 @@ const Sidebar = ({ user }) => {
       {/* Logo Section */}
       <div className="p-6 mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2 text-gray-800 font-bold text-xl tracking-tight">
-         {/* <div className="w12 h-12 bg-[#2cc6b3] rounded-xl flex items-center justify-center shadow-lg shadow-[#2cc6b3]/20">
-  <img src="{logo}" alt="Logo" className="h-4 w-auto object-contain" />
-</div> */}
+          
           PeerInterview
         </div>
 
@@ -49,11 +48,10 @@ const Sidebar = ({ user }) => {
               {({ isActive }) => (
                 <div
                   className={`relative flex items-center ${collapsed ? "justify-center" : "gap-3"} px-4 py-3 rounded-2xl transition-all duration-300 group
-                  ${
-                    isActive
-                      ? "bg-gradient-to-r from-teal-50 via-cyan-50 to-blue-50 shadow-md"
-                      : "text-gray-500 hover:bg-gradient-to-r hover:from-teal-50 hover:to-blue-50 hover:shadow-md"
-                  }`}
+                  ${isActive
+                      ? "bg-gradient-to-r from-sky-700 via-cyan-50 to-indigo-500 shadow-md"
+                      : "text-gray-500 hover:bg-gradient-to-r hover:from-sky-500 hover:to-indigo-500 hover:shadow-md"
+                    }`}
                 >
 
                   {/* Active Indicator */}
@@ -92,11 +90,10 @@ const Sidebar = ({ user }) => {
           <NavLink to="/dashboard/profile">
             {({ isActive }) => (
               <div className={`relative flex items-center ${collapsed ? "justify-center" : "gap-3"} p-3 rounded-2xl transition-all
-              ${
-                isActive
+              ${isActive
                   ? "bg-gradient-to-r from-teal-50 to-blue-50 shadow-md"
                   : "bg-[#f8fafb] hover:bg-gray-100"
-              }`}>
+                }`}>
 
                 {isActive && (
                   <div className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-gradient-to-b from-teal-400 to-blue-500"></div>
