@@ -1,5 +1,5 @@
 import React from 'react';
-import AuthModal from '../components/AuthModal';
+import AuthModal from '../layout/AuthModal';
 import { useNavigate } from 'react-router-dom';
 
 const Register = () => {

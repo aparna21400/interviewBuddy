@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from '../lib/api';
 import { Star, MessageSquare, Plus, X, Award, Users } from "lucide-react";
 
 const Feedback = () => {
@@ -26,13 +26,6 @@ const Feedback = () => {
     },
   ];
 
-  useEffect(() => {
-    axios
-      .get("http://localhost:5000/api/feedback")
-      .then((res) => setData([...res.data, ...staticData]))
-      .catch(() => setData(staticData));
-  }, []);
-
   const total = data.length;
   const avg =
     total > 0
@@ -47,11 +40,15 @@ const Feedback = () => {
     setShowModal(false);
   };
 
-  return (
-    <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
+  useEffect(() => {
+    api.request('/feedback', { method: 'GET' })
+      .then((res) => setData([...(res.data || []), ...staticData]))
+      .catch(() => setData(staticData));
+  }, []);
 
-      {/* HEADER */}
-      <div className="flex justify-between items-start">
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans text-slate-800">
+      <div className="max-w-5xl mx-auto flex justify-between items-center mb-6">
         <div>
           <h2 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-teal-400 via-cyan-500 to-blue-500 bg-clip-text text-transparent flex items-center gap-2">
             <MessageSquare size={24} />
@@ -71,96 +68,105 @@ const Feedback = () => {
         </button>
       </div>
 
-      {/* STATS */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-white p-6 rounded-[32px] border border-gray-50 shadow-sm flex items-center gap-4">
           <div className="p-4 bg-[#e6f6f4] rounded-2xl">
             <Users size={20} className="text-[#2cc6b3]" />
           </div>
-          <div>
-            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">
-              Total Reviews
-            </p>
-            <h2 className="text-2xl font-black text-gray-800">{total}</h2>
-          </div>
-        </div>
 
-        <div className="bg-white p-6 rounded-[32px] border border-gray-50 shadow-sm flex items-center gap-4">
-          <div className="p-4 bg-yellow-50 rounded-2xl">
-            <Award size={20} className="text-yellow-500" />
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">
-              Average Rating
-            </p>
-
-            <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-black text-gray-800">{avg}</h2>
-
-              {/* ⭐ Visible Stars */}
-              <div className="flex gap-1">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    size={18}
-                    fill={i < Math.round(avg) ? "#f59e0b" : "none"}
-                    stroke={i < Math.round(avg) ? "#f59e0b" : "#cbd5e1"}
-                  />
-                ))}
+          <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center gap-4">
+            <div className="p-2 bg-amber-50 rounded-lg text-amber-600">
+              <Award size={20} />
+            </div>
+            <div>
+              <p className="text-slate-400 text-[10px] font-bold uppercase tracking-wider">
+                Average Rating
+              </p>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-bold text-slate-800">{avg}</h2>
+                <div className="flex">
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      size={12}
+                      fill={i < Math.round(avg) ? "#f59e0b" : "none"}
+                      stroke={i < Math.round(avg) ? "#f59e0b" : "#cbd5e1"}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* FEEDBACK LIST */}
-      <div className="space-y-4">
-        {data.map((item) => (
-          <div
-            key={item.id}
-            className="bg-white p-6 rounded-[32px] border border-gray-50 shadow-sm hover:shadow-xl transition-all"
-          >
-            <div className="flex justify-between items-start mb-3">
-              <div>
-                <h4 className="font-bold text-gray-800">
-                  {item.given_by_name}
-                </h4>
-                <p className="text-[11px] text-gray-400">
-                  To: {item.given_to_name}
-                </p>
-              </div>
-              <span className="text-[10px] text-gray-400 bg-gray-50 px-2 py-1 rounded-lg">
-                {new Date(item.created_at).toLocaleDateString()}
-              </span>
-            </div>
-
-            {/* ⭐ Stars */}
-            <div className="flex gap-1 mb-3">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  size={16}
-                  fill={i < item.rating ? "#f59e0b" : "none"}
-                  stroke={i < item.rating ? "#f59e0b" : "#cbd5e1"}
-                />
+          <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-2">
+              Rating Spread
+            </p>
+            <div className="space-y-1">
+              {[5, 4, 3].map((r) => (
+                <div key={r} className="flex items-center gap-2 text-[10px]">
+                  <span className="w-2">{r}</span>
+                  <div className="flex-1 bg-slate-100 h-1 rounded-full overflow-hidden">
+                    <div
+                      className="bg-teal-500 h-full"
+                      style={{
+                        width: `${(data.filter((d) => d.rating === r).length / total) * 100 || 0}%`,
+                      }}
+                    />
+                  </div>
+                </div>
               ))}
             </div>
-
-            <p className="text-gray-600 text-sm leading-relaxed">
-              {item.comment}
-            </p>
           </div>
-        ))}
+        </div>
+
+        <div className="space-y-3">
+          {data.map((item) => (
+            <div
+              key={item.id}
+              className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex gap-4 transition-hover hover:border-teal-200"
+            >
+              <div className="w-10 h-10 shrink-0 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-sm font-bold">
+                {item.given_by_name?.charAt(0)}
+              </div>
+
+              <div className="flex-1">
+                <div className="flex items-center gap-3">
+                  <h2 className="text-2xl font-black text-gray-800">
+                    {item.rating}
+                  </h2>
+
+                  <div className="flex gap-1">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        size={18}
+                        fill={i < Math.round(item.rating) ? "#f59e0b" : "none"}
+                        stroke={i < Math.round(item.rating) ? "#f59e0b" : "#cbd5e1"}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <p className="text-sm text-slate-600 mt-2">{item.comment}</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  {item.given_by_name} → {item.given_to_name}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* 🔴 ORIGINAL MODAL (UNCHANGED) */}
       {showModal && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] flex justify-center items-center z-50 p-4">
           <div className="bg-white rounded-xl w-full max-w-md shadow-xl overflow-hidden">
-            
             <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-white">
               <h2 className="text-lg font-bold text-teal-700">Submit Feedback</h2>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">
+              <button
+                onClick={() => setShowModal(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
                 <X size={20} />
               </button>
             </div>
@@ -185,13 +191,16 @@ const Feedback = () => {
                 </select>
               </div>
 
-              {/* ⭐ ORIGINAL STAR STYLE */}
               <div className="flex items-center gap-3 py-1">
                 <span className="text-xs font-semibold text-slate-500">Rating:</span>
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button key={n} onClick={() => setForm({ ...form, rating: n })}>
-                      <Star size={20} fill={n <= form.rating ? "#14b8a6" : "none"} stroke="#14b8a6" />
+                      <Star
+                        size={20}
+                        fill={n <= form.rating ? "#14b8a6" : "none"}
+                        stroke="#14b8a6"
+                      />
                     </button>
                   ))}
                 </div>
