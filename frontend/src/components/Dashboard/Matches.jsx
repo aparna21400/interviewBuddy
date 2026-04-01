@@ -61,10 +61,7 @@ const Matches = () => {
 
 
   const toggleFilter = (filter) => {
-    if (filter === "All") {
-      setSelectedFilters(["All"]);
-      return;
-    }
+    if (filter === "All") return setSelectedFilters(["All"]);
 
     setSelectedFilters((prev) => {
       const withoutAll = prev.filter((f) => f !== "All");
