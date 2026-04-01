@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from '../lib/api';
 import { Star, MessageSquare, Plus, X, Award, BarChart3, Users } from "lucide-react";
 
 const Feedback = () => {
@@ -25,12 +25,12 @@ const Feedback = () => {
     },
   ];
 
-  useEffect(() => {
-    axios
-      .get("http://localhost:5000/api/feedback")
-      .then((res) => setData([...res.data, ...staticData]))
-      .catch(() => setData(staticData));
-  }, []);
+  // useEffect(() => {
+  //   axios
+  //     .get("http://localhost:5000/api/feedback")
+  //     .then((res) => setData([...res.data, ...staticData]))
+  //     .catch(() => setData(staticData));
+  // }, []);
 
   const total = data.length;
   const avg = total > 0 ? (data.reduce((a, b) => a + b.rating, 0) / total).toFixed(1) : 0;
@@ -44,9 +44,14 @@ const Feedback = () => {
     setShowModal(false);
   };
 
+  useEffect(() => {
+    api.request('/feedback', { method: 'GET' })
+      .then((res) => setData([...(res.data || []), ...staticData]))
+      .catch(() => setData(staticData));
+  }, []);
   return (
     <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans text-slate-800">
-      
+
       {/* HEADER - More Compact */}
       <div className="max-w-5xl mx-auto flex justify-between items-center mb-6">
         <div>
@@ -93,21 +98,21 @@ const Feedback = () => {
           </div>
 
           <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-2">Rating Spread</p>
-             <div className="space-y-1">
-                {[5, 4, 3].map((r) => (
-                  <div key={r} className="flex items-center gap-2 text-[10px]">
-                    <span className="w-2">{r}</span>
-                    <div className="flex-1 bg-slate-100 h-1 rounded-full overflow-hidden">
-                      <div className="bg-teal-500 h-full" style={{ width: `${(data.filter(d => d.rating === r).length / total) * 100 || 0}%` }} />
-                    </div>
+            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-2">Rating Spread</p>
+            <div className="space-y-1">
+              {[5, 4, 3].map((r) => (
+                <div key={r} className="flex items-center gap-2 text-[10px]">
+                  <span className="w-2">{r}</span>
+                  <div className="flex-1 bg-slate-100 h-1 rounded-full overflow-hidden">
+                    <div className="bg-teal-500 h-full" style={{ width: `${(data.filter(d => d.rating === r).length / total) * 100 || 0}%` }} />
                   </div>
-                ))}
-             </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* FEEDBACK LIST - Cleaner Typography */}
+        {/* FEEDBACK LIST*/}
         <div className="space-y-3">
           {data.map((item) => (
             <div key={item.id} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex gap-4 transition-hover hover:border-teal-200">
@@ -141,11 +146,11 @@ const Feedback = () => {
         </div>
       </div>
 
-      {/* MODAL - White & Teal Theme */}
+      {/* MODAL */}
       {showModal && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] flex justify-center items-center z-50 p-4">
           <div className="bg-white rounded-xl w-full max-w-md shadow-xl overflow-hidden">
-            
+
             <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-white">
               <h2 className="text-lg font-bold text-teal-700">Submit Feedback</h2>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -230,3 +235,4 @@ const Feedback = () => {
 };
 
 export default Feedback;
+
