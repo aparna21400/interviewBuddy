@@ -1,9 +1,13 @@
 import express from 'express';
-import { submitFeedback } from './feedbackCon.js';
+import { submitFeedback, getFeedbackByInterview, getMyFeedback, getPendingFeedback } from './feedbackCon.js';
 import verifyToken from '../auth/auth.js';
-// Submit feedback after interview
 
 const router = express.Router();
-router.post('/:id/feedback', verifyToken, submitFeedback);
+router.use(verifyToken);
+
+router.get('/pending', getPendingFeedback);
+router.get('/', getMyFeedback);
+router.get('/interview/:id', getFeedbackByInterview);
+router.post('/:id', submitFeedback);
 
 export default router;

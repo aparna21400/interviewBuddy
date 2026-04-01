@@ -9,12 +9,13 @@ import {
 import verifyToken from '../auth/auth.js';
 
 const router = express.Router();
+
 router.use(verifyToken);
 // Request a new interview 
-router.post('/request', requestInterview);
+router.post('/', requestInterview);
 
 // Get all interviews for logged-in user
-router.get('/user', getMyInterviews);
+router.get('/', getMyInterviews);
 
 // Get a single interview by ID
 router.get('/:id', getInterviewById);
