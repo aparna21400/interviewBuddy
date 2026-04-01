@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import Navbar from "../components/Navbar";
-import Hero from "../components/hero";
-import Features from "../components/Features";
-import CTA from "../components/CTA";
-import Footer from "../components/Footer";
-import AuthModal from "../components/AuthModal";
+import Navbar from "../layout/Navbar";
+import Hero from "../layout/hero";
+import Features from "../layout/Features";
+import CTA from "../layout/CTA";
+import Footer from "../layout/Footer";
+import AuthModal from "../layout/AuthModal";
 
 const Home = () => {
   const [isAuthOpen, setIsAuthOpen] = useState(false);

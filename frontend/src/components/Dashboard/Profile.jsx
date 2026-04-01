@@ -1,17 +1,31 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
 import { Camera, Save } from "lucide-react";
+import api from "../lib/api";
 
 const Profile = () => {
-  const [user, setUser] = useOutletContext();
-
+  const [user, setUser] = useOutletContext() || [null, () => { }];
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
     email: "",
     phone: "",
     bio: "",
+    role: user?.role || 'requester',
   });
+
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        firstName: '',
+        lastName: '',
+        email: user.email || '',
+        phone: '',
+        bio: '',
+        role: user.role || 'requester',
+      });
+    }
+  }, [user]);
 
   const [profileImage, setProfileImage] = useState(null);
 
@@ -118,7 +132,22 @@ const Profile = () => {
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-slate-900">My Profile</h1>
 
-          <button className="flex items-center gap-2 px-6 py-3 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl transition shadow-md active:scale-95 text-sm">
+          <button
+            onClick={async () => {
+              try {
+                const payload = {};
+                if (formData.role !== (user?.role || 'requester')) payload.role = formData.role;
+                const updated = await api.updateProfile(payload);
+                if (updated.success) {
+                  setUser(updated.user);
+                  alert('Profile updated!');
+                }
+              } catch (err) {
+                alert('Update failed: ' + err.message);
+              }
+            }}
+            className="flex items-center gap-2 px-6 py-3 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl transition shadow-md active:scale-95 text-sm"
+          >
             <Save size={16} /> Save Changes
           </button>
         </div>
@@ -197,6 +226,38 @@ const Profile = () => {
                 />
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* Role Preference */}
+        <div className="bg-white rounded-3xl p-10 shadow-lg space-y-6">
+          <h3 className="text-sm font-semibold text-slate-800 uppercase border-l-4 border-indigo-600 pl-4">
+            Role Preference
+          </h3>
+          <p className="text-sm text-slate-600">Choose your preferred role for interviews</p>
+          <div className="flex gap-6">
+            <label className="flex items-center gap-3 p-4 border-2 rounded-xl cursor-pointer hover:border-indigo-400 transition">
+              <input
+                type="radio"
+                name="role"
+                value="requester"
+                checked={formData.role === 'requester'}
+                onChange={handleChange}
+                className="w-5 h-5 text-indigo-600"
+              />
+              <span className="font-medium">Candidate / Request Interview</span>
+            </label>
+            <label className="flex items-center gap-3 p-4 border-2 rounded-xl cursor-pointer hover:border-indigo-400 transition">
+              <input
+                type="radio"
+                name="role"
+                value="interviewer"
+                checked={formData.role === 'interviewer'}
+                onChange={handleChange}
+                className="w-5 h-5 text-indigo-600"
+              />
+              <span className="font-medium">Interviewer / Accept Interviews</span>
+            </label>
           </div>
         </div>
 
