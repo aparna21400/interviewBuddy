@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import api from '../utils/api';
-import { auth } from '../firebase';
+import api from '../components/lib/api';
+import { auth } from '../components/lib/Firebase.js';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -235,3 +235,4 @@ export const useAuth = () => {
   }
   return context;
 };
+
