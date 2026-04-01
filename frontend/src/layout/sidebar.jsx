@@ -1,23 +1,22 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { 
+import {
   LayoutDashboard, Users, Calendar, UserPlus,
-  Coins, MessageSquare, Settings, ChevronLeft 
+  Coins, MessageSquare, Settings, ChevronLeft, ChevronRight
 } from "lucide-react";
 import logo from "../assets/logo.png";
 const Sidebar = ({ user }) => {
-  // Logic: If user exists and has a name, use it. Otherwise, we show the setup button.
   const hasProfile = user && user.name;
   const displayName = user?.name;
   const displayUni = user?.university;
 
   const menuItems = [
-    { icon: <LayoutDashboard size={20}/>, label: "Dashboard", path: "/dashboard" },
-    { icon: <Users size={20}/>, label: "Matches", path: "/dashboard/matches" },
-    { icon: <Calendar size={20}/>, label: "Schedule", path: "/dashboard/schedule" },
-    { icon: <Coins size={20}/>, label: "Credits", path: "/dashboard/credits" },
-    { icon: <MessageSquare size={20}/>, label: "Feedback", path: "/dashboard/feedback" },
-    { icon: <Settings size={20}/>, label: "Settings", path: "/dashboard/settings" },
+    { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard" },
+    { icon: Users, label: "Matches", path: "/dashboard/matches" },
+    { icon: Calendar, label: "Schedule", path: "/dashboard/schedule" },
+    { icon: Coins, label: "Credits", path: "/dashboard/credits" },
+    { icon: MessageSquare, label: "Feedback", path: "/dashboard/feedback" },
+    { icon: Settings, label: "Settings", path: "/dashboard/settings" },
   ];
 
   return (
@@ -30,69 +29,96 @@ const Sidebar = ({ user }) => {
 </div> */}
           PeerInterview
         </div>
-        <button className="w-6 h-6 border border-gray-100 rounded-full flex items-center justify-center text-gray-300 hover:text-gray-500 bg-white absolute -right-3 top-20 shadow-sm">
-          <ChevronLeft size={14} />
+
+        {/* Toggle */}
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className="absolute -right-3 top-20 w-6 h-6 rounded-full border bg-white flex items-center justify-center"
+        >
+          {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
       </div>
 
-      {/* Navigation Links */}
-      <nav className="flex-1 px-4 py-2 space-y-1">
-        {menuItems.map((item) => (
-          <NavLink 
-            key={item.label} 
-            to={item.path} 
-            end={item.path === "/dashboard"}
-            className={({ isActive }) => `
-              flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 group
-              ${isActive ? "bg-[#e6f6f4] text-[#2cc6b3] font-bold shadow-sm" : "text-gray-400 hover:bg-gray-50 hover:text-gray-600"}
-            `}
-          >
-            <span className="transition-colors">{item.icon}</span>
-            <span className="text-[14px] tracking-tight">{item.label}</span>
-          </NavLink>
-        ))}
+      {/* Navigation */}
+      <nav className="flex-1 px-2 space-y-2">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <NavLink key={item.label} to={item.path} end={item.path === "/dashboard"}>
+              {({ isActive }) => (
+                <div
+                  className={`relative flex items-center ${collapsed ? "justify-center" : "gap-3"} px-4 py-3 rounded-2xl transition-all duration-300 group
+                  ${
+                    isActive
+                      ? "bg-gradient-to-r from-teal-50 via-cyan-50 to-blue-50 shadow-md"
+                      : "text-gray-500 hover:bg-gradient-to-r hover:from-teal-50 hover:to-blue-50 hover:shadow-md"
+                  }`}
+                >
+
+                  {/* Active Indicator */}
+                  {isActive && (
+                    <div className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-gradient-to-b from-teal-400 to-blue-500"></div>
+                  )}
+
+                  <Icon
+                    size={20}
+                    className={isActive ? "text-teal-500" : "text-gray-400 group-hover:text-teal-500"}
+                  />
+
+                  {!collapsed && (
+                    <span className={isActive ? "text-gray-800 font-medium" : "text-gray-500"}>
+                      {item.label}
+                    </span>
+                  )}
+                </div>
+              )}
+            </NavLink>
+          );
+        })}
       </nav>
 
-      {/* 2. Bottom Section: Swaps between Button and Profile Pill */}
-      <div className="p-4 border-t border-gray-50 mt-auto">
+      {/* Bottom Section */}
+      <div className="p-3 border-t border-gray-100 mt-auto">
+
         {!hasProfile ? (
-          /* STATE A: Setup Profile Button */
-          <NavLink
-            to="/dashboard/profile"
-            className="flex items-center justify-center gap-2 w-full py-3.5 rounded-[22px] bg-[#2cc6b3] text-white font-bold text-sm shadow-lg shadow-[#2cc6b3]/20 hover:bg-[#25b3a2] transition-all active:scale-95"
-          >
-            <UserPlus size={18} />
-            <span>Setup Profile</span>
+          <NavLink to="/dashboard/profile">
+            <div className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-white font-bold bg-gradient-to-r from-teal-400 to-blue-500 hover:scale-105 transition-all">
+              <UserPlus size={18} />
+              {!collapsed && <span>Setup Profile</span>}
+            </div>
           </NavLink>
         ) : (
-          /* STATE B: The Profile Pill (Your Shared UI) */
-          <NavLink
-            to="/dashboard/profile"
-            className={({ isActive }) => `
-              flex items-center gap-3 p-3 rounded-[24px] border transition-all
-              ${isActive 
-                ? "bg-white border-[#2cc6b3]/20 shadow-md ring-1 ring-[#2cc6b3]/5" 
-                : "bg-[#f8fafb] border-gray-50 hover:bg-white hover:shadow-sm"}
-            `}
-          >
-            <div className="relative shrink-0">
-              <img
-                src={`https://ui-avatars.com/api/?name=${displayName.replace(" ", "+")}&background=2cc6b3&color=fff&bold=true`}
-                className="w-10 h-10 rounded-2xl object-cover shadow-sm"
-                alt="UserAvatar"
-              />
-              <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-[#2cc6b3] border-2 border-white rounded-full"></div>
-            </div>
-            <div className="overflow-hidden min-w-0">
-              <p className="text-sm font-bold text-gray-800 truncate leading-tight">
-                {displayName}
-              </p>
-              <p className="text-[10px] text-gray-400 font-semibold truncate uppercase tracking-tighter mt-0.5">
-                {displayUni}
-              </p>
-            </div>
+          <NavLink to="/dashboard/profile">
+            {({ isActive }) => (
+              <div className={`relative flex items-center ${collapsed ? "justify-center" : "gap-3"} p-3 rounded-2xl transition-all
+              ${
+                isActive
+                  ? "bg-gradient-to-r from-teal-50 to-blue-50 shadow-md"
+                  : "bg-[#f8fafb] hover:bg-gray-100"
+              }`}>
+
+                {isActive && (
+                  <div className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-gradient-to-b from-teal-400 to-blue-500"></div>
+                )}
+
+                <img
+                  src={`https://ui-avatars.com/api/?name=${displayName?.replace(" ", "+")}`}
+                  className="w-10 h-10 rounded-xl"
+                  alt="User"
+                />
+
+                {!collapsed && (
+                  <div>
+                    <p className="text-sm font-bold text-gray-800">{displayName}</p>
+                    <p className="text-xs text-gray-400">{displayUni}</p>
+                  </div>
+                )}
+              </div>
+            )}
           </NavLink>
         )}
+
       </div>
     </aside>
   );
