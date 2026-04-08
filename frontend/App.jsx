@@ -15,6 +15,7 @@ import Schedule from './src/components/Dashboard/Schedule.jsx';
 import Profile from './src/components/Dashboard/Profile.jsx';
 import Dashboard from './src/layout/DashboardMain.jsx';
 import Feedback from './src/components/Dashboard/Feedback.jsx';
+import PrivateRoute from './src/layout/PrivateRoute.jsx';
 function App() {
   return (
     <Routes>
@@ -24,20 +25,20 @@ function App() {
       <Route path="/register" element={<Register />} />
 
       {/* Dashboard Protected Routes */}
-      <Route path="/dashboard" element={<DashboardLayout />}>
-        {/* Redirect /dashboard to /dashboard/Dashboard */}
-        <Route index element={<Navigate to="/dashboard/Dashboard" replace />} />
-        
-        <Route path="Dashboard" element={<Dashboard />} />
-        <Route path="profile" element={<Profile />} />
-        <Route path="matches" element={<Matches />} />
-        <Route path="credits" element={<Credits />} />
-        <Route path="schedule" element={<Schedule />} />
-        <Route path="settings" element={<Settings />} />
-        <Route path="Feedback" element={<Feedback/>} />
-      </Route>
+      <Route element={<PrivateRoute />}>
+        <Route path="/dashboard" element={<DashboardLayout />}>
+          {/* Redirect /dashboard to /dashboard/Dashboard */}
+          <Route index element={<Navigate to="/dashboard/Dashboard" replace />} />
 
-     
+          <Route path="Dashboard" element={<Dashboard />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="matches" element={<Matches />} />
+          <Route path="credits" element={<Credits />} />
+          <Route path="schedule" element={<Schedule />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="Feedback" element={<Feedback />} />
+        </Route>
+      </Route>
     </Routes>
   );
 }
