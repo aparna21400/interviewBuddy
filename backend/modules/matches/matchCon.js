@@ -15,23 +15,35 @@ export const getAvailablePeers = async (req, res) => {
     const offset = (page - 1) * limit;
 
     const query = `
-        SELECT
-        u.id,
-        u.name,
-        u.email,
-        u.rating,
-        GROUP_CONCAT(DISTINCT s.name ORDER BY s.name SEPARATOR ', ') AS skills
-      FROM users u
-      LEFT JOIN user_skills us ON us.user_id = u.id
-      LEFT JOIN skills s ON s.id = us.skill_id
-      WHERE u.email != ?
-      GROUP BY u.id, u.name, u.email, u.rating
-      ORDER BY u.rating DESC
-      LIMIT ? OFFSET ?
-    `;
+  SELECT
+    u.id,
+    u.name,
+    u.email,
+    u.rating,
+    u.college,
+    GROUP_CONCAT(
+      DISTINCT s.name
+      ORDER BY s.name SEPARATOR ', '
+    ) AS skills
+  FROM users u
+  JOIN user_skills us_peer
+    ON us_peer.user_id = u.id
+   AND us_peer.level = 'can_interview'
+  JOIN skills s
+    ON s.id = us_peer.skill_id
+  WHERE u.email != ?
+    AND us_peer.skill_id IN (
+      SELECT us_me.skill_id
+      FROM user_skills us_me
+      WHERE us_me.user_id = ?
+        AND us_me.level = 'want_practice'
+    )
+  GROUP BY u.id, u.name, u.email, u.rating, u.college
+  ORDER BY u.rating DESC
+  LIMIT ? OFFSET ?
+`;
 
-    const [peers] = await db.query(query, [userEmail, limit, offset]);
-
+    const [peers] = await db.query(query, [userEmail, req.user.id, limit, offset]);
     return res.json({
       success: true,
       page,
@@ -46,23 +58,42 @@ export const getAvailablePeers = async (req, res) => {
 // GET /Get user's matches
 export const getUserMatches = async (req, res) => {
   try {
-    const userEmail = req.user.email;
+    const userId = req.user.id;
 
     const query = `
-      SELECT * FROM matches
-      WHERE (user1_email = ? OR user2_email = ?)
-      AND status = 'accepted'
-      ORDER BY created_at DESC
+      SELECT 
+        mr.id,
+        mr.requester_id,
+        mr.interviewer_id,
+        mr.skill_id,
+        mr.level,
+        mr.preferred_time,
+        mr.status,
+        mr.created_at,
+        u1.name AS requester_name,
+        u1.email AS requester_email,
+        u2.name AS interviewer_name,
+        u2.email AS interviewer_email,
+        s.name AS skill_name
+      FROM match_requests mr
+      JOIN users u1 ON u1.id = mr.requester_id
+      LEFT JOIN users u2 ON u2.id = mr.interviewer_id
+      JOIN skills s ON s.id = mr.skill_id
+      WHERE (mr.requester_id = ? OR mr.interviewer_id = ?)
+      ORDER BY mr.created_at DESC
     `;
 
-    const [matches] = await db.query(query, [userEmail, userEmail]);
+    const [matches] = await db.query(query, [userId, userId]);
 
     res.json({
       success: true,
-      matches: matches
+      matches
     });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
   }
 };
 
@@ -72,68 +103,90 @@ export const createMatchRequest = async (req, res) => {
     const { peerId, skillId, level, availableTime } = req.body;
     const userEmail = req.user.email;
 
-
     if (!peerId || !skillId || !level || !availableTime) {
       return res.status(400).json({
         success: false,
-        error: 'peerId, skillId, level, and availableTime are all required.',
+        error: 'peerId, skillId, level, and availableTime are required',
       });
     }
+
     const normalizedLevel = String(level).toLowerCase();
 
     if (!['beginner', 'intermediate', 'advanced'].includes(normalizedLevel)) {
       return res.status(400).json({
         success: false,
-        error: 'Invalid interview level.',
+        error: 'Invalid interview level',
       });
     }
 
     if (new Date(availableTime) <= new Date()) {
       return res.status(400).json({
         success: false,
-        error: 'availableTime must be a future datetime.',
+        error: 'availableTime must be in future',
       });
     }
 
-    const reqId = await getUserIdByEmail(userEmail);
+    // ✅ FIXED
+    const requesterId = await getUserIdByEmail(userEmail);
 
-    if (parseInt(peerId) === reqId) {
-      return res.status(400).json({ success: false, error: 'You cannot match with yourself.' });
+    if (parseInt(peerId) === requesterId) {
+      return res.status(400).json({
+        success: false,
+        error: 'You cannot match with yourself',
+      });
     }
 
-    // verify peer exists
-    const [peerRows] = await db.query(`SELECT id FROM users WHERE id = ?`, [peerId]);
+    // check peer exists
+    const [peerRows] = await db.query(
+      `SELECT id FROM users WHERE id = ?`,
+      [peerId]
+    );
+
     if (!peerRows.length) {
-      return res.status(404).json({ success: false, error: 'peer not found' });
+      return res.status(404).json({
+        success: false,
+        error: 'Peer not found',
+      });
     }
 
-    // verify skill exists
-    const [skillRows] = await db.query(`SELECT id FROM skills WHERE id = ?`, [skillId]);
+    // check skill exists
+    const [skillRows] = await db.query(
+      `SELECT id FROM skills WHERE id = ?`,
+      [skillId]
+    );
+
     if (!skillRows.length) {
-      return res.status(404).json({ success: false, error: 'Skills not found' });
+      return res.status(404).json({
+        success: false,
+        error: 'Skill not found',
+      });
     }
 
     const query = `
       INSERT INTO match_requests
-      (requester_id, skill_id, level, preferred_time, status)
-      VALUES (?, ?, ?, ?, 'waiting')
+      (requester_id, interviewer_id, skill_id, level, preferred_time, status)
+      VALUES (?, ?, ?, ?, ?, 'waiting')
     `;
 
     const [result] = await db.query(query, [
       requesterId,
+      peerId, // ✅ IMPORTANT: store who you are requesting
       skillId,
       normalizedLevel,
       availableTime
     ]);
-
 
     res.status(201).json({
       success: true,
       message: 'Match request sent',
       matchId: result.insertId
     });
+
   } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
   }
 };
 
@@ -177,13 +230,13 @@ export const respondToMatchRequest = async (req, res) => {
       });
     }
 
-
     const status = action === 'accept' ? 'accepted' : 'rejected';
 
     await db.query(
       `UPDATE match_requests
-       SET status = ?, matched_at = CASE WHEN ? = 'matched' THEN NOW() ELSE matched_at END
-       WHERE id = ?`,
+   SET status = ?,
+       matched_at = CASE WHEN ? = 'accepted' THEN NOW() ELSE matched_at END
+   WHERE id = ?`,
       [status, status, matchId]
     );
 

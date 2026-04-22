@@ -92,13 +92,13 @@ const Dashboard = () => {
         {stats.map((item, i) => (
           <div
             key={i}
-            className="bg-white/70 backdrop-blur-md border border-white/40 rounded-2xl p-5 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+            className="bg-[#0fda5d] backdrop-blur-md border border-white/40 rounded-2xl p-5 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
           >
             <div className={`w-10 h-10 flex items-center justify-center rounded-xl mb-3 text-white bg-gradient-to-r ${item.color}`}>
               {item.icon}
             </div>
             <h3 className="text-xl font-bold text-slate-900">{item.value}</h3>
-            <p className="text-xs text-slate-500">{item.label}</p>
+            <p className="text-xs text-white">{item.label}</p>
           </div>
         ))}
       </div>

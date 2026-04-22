@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import {
-  Calendar, Clock, Filter, Video, FileText,
-  ChevronRight, Plus, MonitorPlay, CheckCircle2,
-  X, Copy, ExternalLink
+  Calendar,
+  Filter,
+  Copy,
+  ExternalLink,
 } from "lucide-react";
 import api from '../lib/api';
 
@@ -13,21 +14,22 @@ const Schedule = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-  const [showReschedule, setShowReschedule] = useState(false);
-  const [selectedInterview, setSelectedInterview] = useState(null);
-  const [newTime, setNewTime] = useState('');
   const { user } = useAuth();
 
   const refetchInterviews = async () => {
     try {
       setLoading(true);
+      setError('');
       const res = await api.getMyInterviews();
       console.log('Get interviews:', res);
-       if (res.success) {
-        setInterviews(res.data);
+
+      if (res.success) {
+        setInterviews(res.data || []);
+      } else {
+        setInterviews([]);
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load interviews');
+      setError(err?.data?.message || err?.message || 'Failed to load interviews');
     } finally {
       setLoading(false);
     }
@@ -41,11 +43,20 @@ const Schedule = () => {
     try {
       const res = await api.updateInterviewStatus(payload.id, payload);
       if (res.success) {
-        refetchInterviews();
         setSuccessMsg('Action completed successfully!');
+        await refetchInterviews();
       }
     } catch (err) {
-      alert(err.response?.data?.message || 'Action failed');
+      alert(err?.data?.message || err?.message || 'Action failed');
+    }
+  };
+
+  const handleCopyLink = async (link) => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setSuccessMsg('Meeting link copied!');
+    } catch (err) {
+      alert('Failed to copy link');
     }
   };
 
@@ -56,61 +67,56 @@ const Schedule = () => {
     }
   }, [successMsg]);
 
-  // FIX: tab filter now matches exact backend status values (lowercase)
-  const filteredInterviews = activeTab === "All"
-    ? interviews
-    : activeTab === "Cancelled"
-      ? interviews.filter(int => ['cancelled', 'rejected'].includes(int.status))
-      : interviews.filter(int => int.status === activeTab.toLowerCase());
+  const filteredInterviews =
+    activeTab === "All"
+      ? interviews
+      : activeTab === "Cancelled"
+      ? interviews.filter((int) => ['cancelled', 'rejected'].includes(int.status))
+      : interviews.filter((int) => int.status === activeTab.toLowerCase());
 
-  const statusTabs = ["All", "Requested", "Accepted", "Scheduled", "Completed", "Cancelled"];
+  const statusTabs = ["All", "Requested", "Scheduled", "Completed", "Cancelled"];
 
   if (loading) return <div className="max-w-7xl mx-auto p-8">Loading...</div>;
   if (error) return <div className="max-w-7xl mx-auto p-8 text-red-500">{error}</div>;
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
-      {/* Header */}
       <div className="flex justify-between items-end">
         <div>
           <h2 className="text-2xl font-bold text-gray-800 tracking-tight">Interview Schedule</h2>
           <p className="text-gray-400 text-sm mt-1">Manage your upcoming and past interviews</p>
         </div>
-        {/* FIX: triggers auto-scheduler on backend for all accepted interviews */}
+
         <button
-          onClick={async () => {
-            try {
-              const res = await api.request('/schedule/run', { method: 'POST' });
-              if (res.success) {
-                // refresh list after scheduling
-                const updated = await api.getMyInterviews();
-                if (updated.success) setInterviews(updated.data);
-              }
-            } catch (err) {
-              alert('Failed to run scheduler');
-            }
-          }}
+          onClick={refetchInterviews}
           className="px-6 py-3 bg-[#2cc6b3] text-white font-bold rounded-2xl shadow-lg shadow-[#2cc6b3]/20 hover:scale-105 transition-all active:scale-95"
         >
-          + Schedule New
+          Refresh
         </button>
       </div>
 
-      {/* Tabs */}
+      {successMsg && (
+        <div className="rounded-2xl bg-green-50 border border-green-200 px-4 py-3 text-green-700 text-sm font-medium">
+          {successMsg}
+        </div>
+      )}
+
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
         <div className="p-3 bg-white rounded-xl text-gray-400 border border-gray-50 shadow-sm">
           <Filter size={20} />
         </div>
+
         {statusTabs.map((tab) => {
           const isActive = activeTab === tab;
           return (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap border ${isActive
-                ? "bg-[#2cc6b3] text-white border-[#2cc6b3] shadow-lg shadow-[#2cc6b3]/20"
-                : "bg-white text-gray-400 border-gray-50 hover:bg-gray-50"
-                }`}
+              className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap border ${
+                isActive
+                  ? "bg-[#2cc6b3] text-white border-[#2cc6b3] shadow-lg shadow-[#2cc6b3]/20"
+                  : "bg-white text-gray-400 border-gray-50 hover:bg-gray-50"
+              }`}
             >
               {tab}
             </button>
@@ -118,100 +124,174 @@ const Schedule = () => {
         })}
       </div>
 
-      {/* Sessions List */}
       <div className="space-y-4">
         {filteredInterviews.length > 0 ? (
-          filteredInterviews.map((interview) => (
-            <div key={interview.id} className="bg-white p-6 rounded-[24px] border border-gray-50 shadow-sm hover:shadow-lg transition-all">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-[#f8fafb] rounded-2xl">
-                    <Calendar className="text-[#2cc6b3]" size={24} />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-gray-800 text-lg">Interview #{interview.id}</h3>
-                    {/* FIX: backend returns skill_name as 'skill', level as 'level' */}
-                    <p className="text-gray-400 text-sm">Skill: {interview.skill} | Level: {interview.level || 'N/A'}</p>
-                    {/* FIX: backend returns requester_name and interviewer_name */}
-                    <p className="text-gray-400 text-sm">
-                      {interview.requester_name} ↔ {interview.interviewer_name}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className={`px-3 py-1 rounded-full text-xs font-bold ${interview.status === 'scheduled' ? 'text-blue-500 bg-blue-50' :
-                    interview.status === 'completed' ? 'text-green-500 bg-green-50' :
-                      interview.status === 'accepted' ? 'text-purple-500 bg-purple-50' :
-                        interview.status === 'rejected' ? 'text-red-500 bg-red-50' :
-                          'text-gray-500 bg-gray-50'
-                    }`}>
-                    {interview.status}
-                  </span>
-                  {/* FIX: backend column is scheduled_time */}
-                  {interview.scheduled_time && (
-                    <p className="text-gray-400 text-sm mt-1">
-                      {new Date(interview.scheduled_time).toLocaleString()}
-                    </p>
-                  )}
-                </div>
-              </div>
+          filteredInterviews.map((interview) => {
+            const isRequester = interview.requester_id === user?.id;
+            const isInterviewer = interview.interviewer_id === user?.id;
 
-              {interview.status === 'scheduled' && interview.meet_link && (
-                <div className="mt-4 p-4 bg-[#f8fafb] rounded-2xl">
-                  <div className="flex items-center gap-2 text-gray-600 mb-2">
-                    <Video size={16} />
-                    <span className="text-sm font-bold">Google Meet Link</span>
+            return (
+              <div
+                key={interview.id}
+                className="bg-white p-6 rounded-[24px] border border-gray-50 shadow-sm hover:shadow-lg transition-all"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 bg-[#f8fafb] rounded-2xl">
+                      <Calendar className="text-[#2cc6b3]" size={24} />
+                    </div>
+
+                    <div>
+                      <h3 className="font-bold text-gray-800 text-lg">
+                        Interview #{interview.id}
+                      </h3>
+
+                      <p className="text-gray-400 text-sm">
+                        Skill: {interview.skill_name || interview.skill || 'N/A'} | Level: {interview.level || 'N/A'}
+                      </p>
+
+                      <p className="text-gray-400 text-sm">
+                        {interview.requester_name} ↔ {interview.interviewer_name}
+                      </p>
+
+                      <p className="text-xs font-semibold mt-2 text-[#2cc6b3]">
+                        {isRequester ? "You are the requester" : isInterviewer ? "You are the interviewer" : ""}
+                      </p>
+                    </div>
                   </div>
-                  <a
-                    href={interview.meet_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#2cc6b3] hover:underline text-sm break-all"
-                  >
-                    {interview.meet_link}
-                  </a>
-                </div>
-              )}
 
-              <div className="flex items-center justify-between mt-6">
-                <div className="flex items-center gap-2 flex-wrap">
-                  {/* Role-based actions */}
-                  {interview.status === 'requested' && interview.interviewer_id === user?.id && (
-                    <>
-                      <button onClick={() => handleAction({ id: interview.id, status: 'accepted' })}>
-                        Accept
-                      </button>
-                      <button onClick={() => handleAction({ id: interview.id, status: 'rejected' })}>
-                        Decline
-                      </button>
-                    </>
-                  )}
-                  {['requested', 'scheduled'].includes(interview.status) && interview.requester_id === user?.id && (
-                    <>
-                      <button onClick={() => handleAction({ id: interview.id, status: 'cancelled' })}>
-                        Cancel
-                      </button>
-                      <button onClick={() => { setSelectedInterview(interview); setShowReschedule(true); }}>
-                        Reschedule
-                      </button>
-                    </>
-                  )}
-
-                  {interview.status === 'scheduled' && user?.role === 'interviewer' && (
-                    <button
-                      onClick={() => handleAction({ id: interview.id, status: 'completed' })}
-                      className="px-4 py-2 bg-green-500 text-white rounded-xl text-sm font-bold hover:bg-green-600 transition"
+                  <div className="text-right">
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-bold ${
+                        interview.status === 'scheduled'
+                          ? 'text-blue-500 bg-blue-50'
+                          : interview.status === 'completed'
+                          ? 'text-green-500 bg-green-50'
+                          : interview.status === 'requested'
+                          ? 'text-amber-600 bg-amber-50'
+                          : interview.status === 'accepted'
+                          ? 'text-purple-500 bg-purple-50'
+                          : interview.status === 'rejected'
+                          ? 'text-red-500 bg-red-50'
+                          : 'text-gray-500 bg-gray-50'
+                      }`}
                     >
-                      Mark Complete
-                    </button>
-                  )}
+                      {interview.status}
+                    </span>
+
+                    {interview.scheduled_time && (
+                      <p className="text-gray-400 text-sm mt-1">
+                        {new Date(interview.scheduled_time).toLocaleString()}
+                      </p>
+                    )}
+                  </div>
                 </div>
+
+                {interview.status === "requested" && isInterviewer && (
+                  <div className="mt-4 flex gap-3">
+                    <button
+                      onClick={() =>
+                        handleAction({
+                          id: interview.id,
+                          status: "accepted",
+                        })
+                      }
+                      className="px-4 py-2 rounded-xl bg-green-600 text-white font-semibold hover:bg-green-700 transition"
+                    >
+                      Accept
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        handleAction({
+                          id: interview.id,
+                          status: "rejected",
+                        })
+                      }
+                      className="px-4 py-2 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 transition"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+
+                {interview.status === "requested" && isRequester && (
+                  <div className="mt-4">
+                    <p className="text-sm text-amber-600 font-medium">
+                      Waiting for interviewer response
+                    </p>
+                  </div>
+                )}
+
+                {interview.status === "scheduled" && (
+                  <div className="mt-4 space-y-3">
+                    {interview.scheduled_time && (
+                      <p className="text-sm text-gray-600">
+                        Scheduled for: {new Date(interview.scheduled_time).toLocaleString()}
+                      </p>
+                    )}
+
+                    {interview.meet_link && (
+                      <div className="flex flex-wrap items-center gap-3">
+                        <a
+                          href={interview.meet_link}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition"
+                        >
+                          <ExternalLink size={16} />
+                          Join Meeting
+                        </a>
+
+                        <button
+                          onClick={() => handleCopyLink(interview.meet_link)}
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-100 text-gray-700 font-semibold hover:bg-gray-200 transition"
+                        >
+                          <Copy size={16} />
+                          Copy Link
+                        </button>
+                      </div>
+                    )}
+
+                    {isRequester && (
+                      <div className="flex gap-3 pt-2">
+                        <button
+                          onClick={() =>
+                            handleAction({
+                              id: interview.id,
+                              status: "cancelled",
+                            })
+                          }
+                          className="px-4 py-2 rounded-xl bg-red-50 text-red-600 font-semibold hover:bg-red-100 transition"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {interview.status === "completed" && (
+                  <div className="mt-4">
+                    <p className="text-sm text-green-600 font-medium">
+                      This interview has been completed.
+                    </p>
+                  </div>
+                )}
+
+                {['cancelled', 'rejected'].includes(interview.status) && (
+                  <div className="mt-4">
+                    <p className="text-sm text-gray-500 font-medium">
+                      This interview is no longer active.
+                    </p>
+                  </div>
+                )}
               </div>
-            </div>
-          ))
+            );
+          })
         ) : (
-          <div className="py-20 text-center bg-white rounded-[24px] border border-dashed border-gray-200">
-            <p className="text-gray-400 font-medium">No interviews found</p>
+          <div className="bg-white p-10 rounded-[24px] border border-gray-50 shadow-sm text-center text-gray-400">
+            No interviews found in this tab.
           </div>
         )}
       </div>

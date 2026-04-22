@@ -30,10 +30,17 @@ router.get('/user', async (req, res) => {
   try {
     const userId = req.user.id;
     const [userSkills] = await db.query(
-      `SELECT s.* FROM skills s
-       JOIN user_skills us ON s.id = us.skill_id
-       WHERE us.user_id = ? AND s.is_active = 1
-       ORDER BY s.name`,
+      `SELECT 
+      s.id,
+      s.name,
+      s.slug,
+      s.category,
+      s.is_active,
+      us.level
+   FROM skills s
+   JOIN user_skills us ON s.id = us.skill_id
+   WHERE us.user_id = ? AND s.is_active = 1
+   ORDER BY s.name`,
       [userId]
     );
     res.json({
@@ -54,17 +61,27 @@ router.get('/user', async (req, res) => {
 router.post('/user', async (req, res) => {
   try {
     const userId = req.user.id;
-    const { skillId } = req.body;
+    const { skillId, level } = req.body;
 
-    if (!skillId) {
+    if (!skillId || !level) {
       return res.status(400).json({
         success: false,
-        message: 'Skill ID is required'
+        message: 'Skill ID and level are required'
       });
     }
 
-    // Check if skill exists
-    const [skillCheck] = await db.query('SELECT id FROM skills WHERE id = ? AND is_active = 1', [skillId]);
+    if (!['can_interview', 'want_practice'].includes(level)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid level value'
+      });
+    }
+
+    const [skillCheck] = await db.query(
+      'SELECT id FROM skills WHERE id = ? AND is_active = 1',
+      [skillId]
+    );
+
     if (skillCheck.length === 0) {
       return res.status(404).json({
         success: false,
@@ -72,17 +89,22 @@ router.post('/user', async (req, res) => {
       });
     }
 
-    // Check if user already has this skill
-    const [existing] = await db.query('SELECT id FROM user_skills WHERE user_id = ? AND skill_id = ?', [userId, skillId]);
+    const [existing] = await db.query(
+      'SELECT id FROM user_skills WHERE user_id = ? AND skill_id = ? AND level = ?',
+      [userId, skillId, level]
+    );
+
     if (existing.length > 0) {
       return res.status(409).json({
         success: false,
-        message: 'Skill already added to user'
+        message: 'Skill already added for this role'
       });
     }
 
-    // Add skill to user
-    await db.query('INSERT INTO user_skills (user_id, skill_id) VALUES (?, ?)', [userId, skillId]);
+    await db.query(
+      'INSERT INTO user_skills (user_id, skill_id, level) VALUES (?, ?, ?)',
+      [userId, skillId, level]
+    );
 
     res.json({
       success: true,
@@ -97,15 +119,16 @@ router.post('/user', async (req, res) => {
     });
   }
 });
-
 // DELETE /api/skills/user/:skillId — remove a skill from logged-in user
-router.delete('/user/:skillId', async (req, res) => {
+router.delete('/user/:skillId/:level', async (req, res) => {
   try {
     const userId = req.user.id;
-    const { skillId } = req.params;
+    const { skillId, level } = req.params;
 
-    // Remove skill from user
-    const [result] = await db.query('DELETE FROM user_skills WHERE user_id = ? AND skill_id = ?', [userId, skillId]);
+    const [result] = await db.query(
+      'DELETE FROM user_skills WHERE user_id = ? AND skill_id = ? AND level = ?',
+      [userId, skillId, level]
+    );
 
     if (result.affectedRows === 0) {
       return res.status(404).json({

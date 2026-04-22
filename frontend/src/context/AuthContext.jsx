@@ -7,6 +7,7 @@ import {
   signOut as firebaseSignOut,
   onAuthStateChanged
 } from 'firebase/auth';
+
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -15,148 +16,102 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [error, setError] = useState(null);
 
-
-  // useEffect(() => {
-  //   const initializeAuth = async () => {
-  //     try {
-  //       const token = localStorage.getItem('authToken');
-  //       if (token) {
-  //         await verifyAuthToken(token);
-  //       }
-  //     } catch (err) {
-  //       console.error('Auth initialization error:', err);
-  //       api.clearToken();
-  //       setUser(null);
-  //       setIsAuthenticated(false);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   initializeAuth();
-  // }, []);
-
- useEffect(() => {
-  const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-    console.log("Auth state:", currentUser);
-
-    if (!currentUser) {
-      setUser(null);
-      setIsAuthenticated(false);
-      api.clearToken();
-    } else {
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       try {
-        const token = await currentUser.getIdToken();
+        setLoading(true);
+
+        if (!currentUser) {
+          setUser(null);
+          setIsAuthenticated(false);
+          api.clearToken();
+          return;
+        }
+
+        const token = await currentUser.getIdToken(true);
+        api.setToken(token);
+
         const response = await api.verifyToken(token);
 
-        if (response.success) {
-          setUser(response.user); 
+        if (response?.success && response?.user) {
+          setUser(response.user);
+          setIsAuthenticated(true);
+        } else {
+          setUser(currentUser);
           setIsAuthenticated(true);
         }
       } catch (err) {
         console.error("Verification failed:", err);
-        setUser(null);
-        setIsAuthenticated(false);
+
+        if (auth.currentUser) {
+          setUser(auth.currentUser);
+          setIsAuthenticated(true);
+        } else {
+          setUser(null);
+          setIsAuthenticated(false);
+          api.clearToken();
+        }
+      } finally {
+        setLoading(false);
       }
-    }
+    });
 
-    setLoading(false);
-  });
-
-  return () => unsubscribe();
-}, []);
-  const verifyAuthToken = async (token) => {
-    try {
-      setLoading(true);
-      api.setToken(token);
-      const response = await api.verifyToken(token);
-
-      if (response.success && response.user) {
-        setUser(response.user);
-        setIsAuthenticated(true);
-        setError(null);
-        return response;
-      }
-    } catch (err) {
-      console.error('Token verification failed:', err.message);
-      api.clearToken();
-      setIsAuthenticated(false);
-      setUser(null);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  };
+    return () => unsubscribe();
+  }, []);
 
   const register = async (email, displayName, password) => {
     try {
       setError(null);
       setLoading(true);
 
-      // Create Firebase account
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const token = await userCredential.user.getIdToken(true);
 
-      // Get Firebase ID token
-      const token = await userCredential.user.getIdToken();
+      api.setToken(token);
 
-      // Register with backend
       const response = await api.register(email, displayName, token);
 
       if (response.success && response.user) {
         setUser(response.user);
         setIsAuthenticated(true);
-        setError(null);
         return response;
-      } else {
-        throw new Error(response.message || 'Registration failed');
       }
+
+      throw new Error(response.message || 'Registration failed');
     } catch (err) {
-      const errorMessage = err.message || 'Registration error';
-      setError(errorMessage);
-      setIsAuthenticated(false);
+      setError(err.message || 'Registration error');
       setUser(null);
+      setIsAuthenticated(false);
+      api.clearToken();
       throw err;
     } finally {
       setLoading(false);
     }
   };
-
 
   const login = async (email, password) => {
     try {
       setError(null);
       setLoading(true);
 
-      // Sign in with Firebase
-      const userCredential = await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const token = await userCredential.user.getIdToken(true);
 
-      // Get Firebase ID token
-      const token = await userCredential.user.getIdToken();
+      api.setToken(token);
 
-      // Authenticate with backend
       const response = await api.login(token);
 
       if (response.success && response.user) {
         setUser(response.user);
         setIsAuthenticated(true);
-        setError(null);
         return response;
-      } else {
-        throw new Error(response.message || 'Login failed');
       }
+
+      throw new Error(response.message || 'Login failed');
     } catch (err) {
-      const errorMessage = err.message || 'Login error';
-      setError(errorMessage);
-      setIsAuthenticated(false);
+      setError(err.message || 'Login error');
       setUser(null);
+      setIsAuthenticated(false);
       api.clearToken();
       throw err;
     } finally {
@@ -164,48 +119,18 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  /**
-   * Logout user from both Firebase and backend
-   */
   const logout = async () => {
     try {
-      setError(null);
       setLoading(true);
-
       try {
         await api.logout();
-      } catch (err) {
-        console.warn('Backend logout failed:', err.message);
-      }
-
+      } catch {}
       await firebaseSignOut(auth);
-console.log("After logout:", auth.currentUser);
       api.clearToken();
-
-    } catch (err) {
-      console.error('Logout error:', err);
-      setError(err.message);
-      api.clearToken();
+      setUser(null);
+      setIsAuthenticated(false);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const updateProfile = async (displayName) => {
-    try {
-      setError(null);
-      const response = await api.updateProfile(displayName);
-
-      if (response.success && response.user) {
-        setUser(response.user);
-        return response;
-      } else {
-        throw new Error(response.message || 'Profile update failed');
-      }
-    } catch (err) {
-      const errorMessage = err.message || 'Profile update error';
-      setError(errorMessage);
-      throw err;
     }
   };
 
@@ -217,7 +142,6 @@ console.log("After logout:", auth.currentUser);
     register,
     login,
     logout,
-    updateProfile,
     clearError: () => setError(null),
   };
 
@@ -230,9 +154,6 @@ console.log("After logout:", auth.currentUser);
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 };
-

@@ -18,8 +18,7 @@ const cleanupExpiredInterviews = async (userId) => {
 // CREATE AN INTERVIEW
 export const requestInterview = async (req, res) => {
   const requester_id = req.user.id;
-  const { skill_id, level, preferred_time } = req.body;
-
+  const { skill_id, level, preferred_time, interviewer_id } = req.body;
   if (!skill_id || !level) {
     return res.status(400).json({ success: false, message: 'skill_id and level are required' });
   }
@@ -194,7 +193,46 @@ export const updateInterviewStatus = async (req, res) => {
   if (!allowedStatuses.includes(status)) {
     return res.status(400).json({ error: 'Invalid status' });
   }
+  if (status === 'accepted' && interview.interviewer_id === user_id) {
+    try {
+      const scheduledTime =
+        interview.scheduled_time || new Date(Date.now() + 24 * 60 * 60 * 1000);
 
+      finalMeetLink = `https://meet.google.com/mock-${id}`;
+
+      const [users] = await db.query(
+        'SELECT google_calendar_connected FROM users WHERE id = ?',
+        [user_id]
+      );
+
+      if (users.length && users[0].google_calendar_connected === 1) {
+        const [interviewDetails] = await db.query(
+          `SELECT i.*, u1.name as requester_name, u1.email as requester_email,
+                u2.name as interviewer_name, u2.email as interviewer_email
+         FROM interviews i
+         JOIN users u1 ON i.requester_id = u1.id
+         JOIN users u2 ON i.interviewer_id = u2.id
+         WHERE i.id = ?`,
+          [id]
+        );
+
+        if (interviewDetails.length) {
+          const { meetLink, eventId: googleEventId } =
+            await createMeetLink(user_id, interviewDetails[0]);
+
+          finalMeetLink = meetLink;
+          eventId = googleEventId;
+        }
+      }
+
+      // IMPORTANT: force scheduled status
+      status = "scheduled";
+      scheduled_time = scheduledTime;
+
+    } catch (err) {
+      console.error("Scheduling error:", err);
+    }
+  }
   try {
     const [rows] = await db.query(
       'SELECT * FROM interviews WHERE id = ?',

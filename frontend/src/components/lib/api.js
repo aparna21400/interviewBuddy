@@ -1,37 +1,55 @@
 import { auth } from './Firebase.js';
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
-// major api connection
 class ApiClient {
   constructor(baseURL) {
     this.baseURL = baseURL;
     this.token = localStorage.getItem('token');
   }
 
-  // Save token
   setToken(token) {
     this.token = token;
     localStorage.setItem('token', token);
   }
 
-  // return curr token
   getToken() {
     return this.token;
   }
 
-  // remove curr token: logout
   clearToken() {
     this.token = null;
     localStorage.removeItem('token');
   }
 
-  // default header
   async getHeaders() {
     const headers = { 'Content-Type': 'application/json' };
 
-    if (auth.currentUser) {
-      const freshToken = await auth.currentUser.getIdToken();
-      headers['Authorization'] = `Bearer ${freshToken}`;
+    let token = this.getToken();
+
+    if (!token && auth.currentUser) {
+      token = await auth.currentUser.getIdToken();
+      this.setToken(token);
+    }
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    return headers;
+  }
+
+  async getAuthOnlyHeaders() {
+    const headers = {};
+
+    let token = this.getToken();
+
+    if (!token && auth.currentUser) {
+      token = await auth.currentUser.getIdToken();
+      this.setToken(token);
+    }
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
     }
 
     return headers;
@@ -48,21 +66,24 @@ class ApiClient {
     const config = {
       method,
       headers: { ...await this.getHeaders(), ...headers },
+      cache: 'no-store'
     };
 
     if (body) {
       config.body = JSON.stringify(body);
     }
 
-    // API Call
     try {
+      if (!auth.currentUser && !this.token) {
+        await new Promise((res) => setTimeout(res, 300));
+      }
+
       const response = await fetch(url, config);
       const data = await response.json();
 
       if (!response.ok) {
         if (response.status === 401) {
-          window.location.href = '/login';
-          return;
+          throw new Error('Unauthorized');
         }
         const errorMessage = data.message || data.error || 'API request failed';
         const error = new Error(errorMessage);
@@ -78,6 +99,32 @@ class ApiClient {
     }
   }
 
+  async uploadFile(endpoint, file, fieldName) {
+    const url = `${this.baseURL}${endpoint}`;
+    const formData = new FormData();
+    formData.append(fieldName, file);
+
+    const headers = await this.getAuthOnlyHeaders();
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const errorMessage = data.message || data.error || 'File upload failed';
+      const error = new Error(errorMessage);
+      error.status = response.status;
+      error.data = data;
+      throw error;
+    }
+
+    return data;
+  }
+
   async register(email, displayName, firebaseToken) {
     this.setToken(firebaseToken);
     return this.request('/auth/register', {
@@ -86,7 +133,6 @@ class ApiClient {
     });
   }
 
-
   async login(firebaseToken) {
     this.setToken(firebaseToken);
     return this.request('/auth/login', {
@@ -94,7 +140,6 @@ class ApiClient {
     });
   }
 
-  // auto-login
   async verifyToken(firebaseToken) {
     this.setToken(firebaseToken);
     return this.request('/auth/verify-token', {
@@ -102,19 +147,25 @@ class ApiClient {
     });
   }
 
-  // Standard user endpoints
   async getProfile() {
     return this.request('/user/profile', {
       method: 'GET',
     });
   }
 
-
   async updateProfile(displayName) {
     return this.request('/user/update-profile', {
       method: 'PUT',
       body: { displayName },
     });
+  }
+
+  async uploadAvatar(file) {
+    return this.uploadFile('/user/upload-avatar', file, 'avatar');
+  }
+
+  async uploadResume(file) {
+    return this.uploadFile('/user/upload-resume', file, 'resume');
   }
 
   async logout() {
@@ -129,7 +180,6 @@ class ApiClient {
     });
   }
 
-
   async updateUserDetails(userData) {
     return this.request('/user/update', {
       method: 'PUT',
@@ -141,19 +191,22 @@ class ApiClient {
     return this.request('/user/delete-account', { method: 'DELETE' });
   }
 
-  // Match endpoints
   async getAvailablePeers() {
     return this.request('/matches/available', { method: 'GET' });
   }
 
   async getUserMatches() {
-    return this.request('/matches/my-matches', { method: 'GET' });
+    return this.request('/matches/matches', { method: 'GET' });
   }
 
-  async createMatchRequest(peerId, topic, availableTime) {
-    return this.request('/matches/request', {
+  async createMatchRequest(peerId, skillId, level, availableTime) {
+    return this.request('/interviews/request', {
       method: 'POST',
-      body: { peerId, topic, availableTime },
+      body: {
+        skill_id: skillId,
+        level: level,
+        preferred_time: availableTime || null
+      }
     });
   }
 
@@ -164,7 +217,6 @@ class ApiClient {
     });
   }
 
-  // Credit endpoints
   async getCreditBalance() {
     return this.request('/credits/balance', { method: 'GET' });
   }
@@ -194,7 +246,6 @@ class ApiClient {
     });
   }
 
-  // Interview endpoints
   async requestInterview(skillId, level, preferredTime) {
     return this.request('/interviews/request', {
       method: 'POST',
