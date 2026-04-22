@@ -1,3 +1,4 @@
+import { data } from 'react-router-dom';
 import db from '../../config/mysql.js';
 import { validateLevel, validateSkillId, validateDateTime } from '../../middleware/validators.js';
 import { createMeetLink } from '../Google/googleCalendarService.js';
@@ -116,10 +117,10 @@ export const getMyInterviews = async (req, res) => {
     const total = countResult.total;
     const totalPages = Math.ceil(total / limit);
 
-    // getMyInterviews — updated SELECT with skill JOIN
     const [interviews] = await db.query(
       `SELECT i.*,
           s.name AS skill_name,
+          s.name AS skill,
           u1.name AS requester_name,
           u2.name AS interviewer_name
    FROM interviews i
@@ -153,11 +154,16 @@ export const getInterviewById = async (req, res) => {
   try {
     const [rows] = await db.query(
       `SELECT i.*,
+            s.name AS skill_name,
               u1.name AS requester_name,
-              u2.name AS interviewer_name
+              u1.email AS requester_email,
+              u2.name AS interviewer_name,
+              u2.email AS interviewer_email
+
        FROM interviews i
        JOIN users u1 ON i.requester_id = u1.id
        JOIN users u2 ON i.interviewer_id = u2.id
+       LEFT JOIN skills s ON i.skill_id = s.id
        WHERE i.id = ?`,
       [id]
     );
@@ -172,9 +178,10 @@ export const getInterviewById = async (req, res) => {
       return res.status(403).json({ error: 'Access denied' });
     }
 
-    res.json(interview);
+    return res.json({ success: true, data: interview });
 
   } catch (error) {
+    console.log('getInterviewById error:', error);
     res.status(500).json({ error: 'Failed to fetch interview' });
   }
 };
@@ -245,6 +252,9 @@ export const updateInterviewStatus = async (req, res) => {
 
     const interview = rows[0];
 
+    if (interview.requester_id !== user_id && interview.interviewer_id !== user_id) {
+      return res.status(403).json({ success: false, error: 'Not a participant in this interview' });
+    }
     // Role-based checks
     if (['accepted', 'rejected'].includes(status) && req.user.role !== 'interviewer') {
       return res.status(403).json({ error: 'Only interviewer role can accept/reject' });
@@ -259,12 +269,15 @@ export const updateInterviewStatus = async (req, res) => {
       return res.status(403).json({ error: 'Not participant in this interview' });
     }
 
+    if (status === 'completed' && interview.interviewer_id !== user_id) {
+      return res.status(403).json({ success: false, error: 'Only the interviewer can mark an interview as completed' });
+    }
+
     let finalMeetLink = meet_link;
     let eventId = null;
 
     if (status === 'accepted' && interview.interviewer_id === user_id) {
       try {
-        // Check if interviewer has Google Calendar connected
         const [users] = await db.query(
           'SELECT google_calendar_connected, email FROM users WHERE id = ?',
           [user_id]
@@ -272,7 +285,8 @@ export const updateInterviewStatus = async (req, res) => {
 
         if (users.length && users[0].google_calendar_connected === 1) {
           const [interviewDetails] = await db.query(
-            `SELECT i.*, u1.name as requester_name, u1.email as requester_email,
+            `SELECT i.*, 
+                    u1.name as requester_name, u1.email as requester_email,
                     u2.name as interviewer_name, u2.email as interviewer_email
              FROM interviews i
              JOIN users u1 ON i.requester_id = u1.id
@@ -321,6 +335,7 @@ export const updateInterviewStatus = async (req, res) => {
     res.json({ success: true, interview: updated[0] });
 
   } catch (error) {
+    console.error('updateInterviewStatus error:', error);
     res.status(500).json({ error: 'Failed to update interview' });
   }
 };
