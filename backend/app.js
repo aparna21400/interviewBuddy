@@ -2,6 +2,8 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import path from "path";
+import { fileURLToPath } from "url";
 import db from "./config/mysql.js";
 import authRoute from "./modules/auth/authRoute.js";
 import userRoute from "./modules/users/userRoute.js";
@@ -11,37 +13,38 @@ import interviewRoute from "./modules/Schedule/interviewRoute.js";
 import creditRoute from "./modules/credits/creditRoute.js";
 import settingRoute from "./modules/Setting/settingRoute.js";
 import googleAuth from "./modules/Google/googleAuth.js";
-import skillsRoute from "./Shared/services/skillsRoute.js"
+import skillsRoute from "./Shared/services/skillsRoute.js";
+
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // CORS configuration
 app.use(cors({
   origin: [
     "http://localhost:5173",
+    "http://localhost:5174",
     "http://localhost:3000",
     process.env.FRONTEND_URL || "http://localhost:5173"
   ],
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
+  allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
-// Parse JSON request bodies
 app.use(express.json());
-
-// Parse cookies
 app.use(cookieParser());
 
-// Request logging middleware (optional)
+// static uploads
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
 app.use((req, res, next) => {
-  // console.log(`${req.method} ${req.path}`);
   next();
 });
-
 
 app.use("/api/auth", authRoute);
 app.use("/api/user", userRoute);
@@ -53,10 +56,9 @@ app.use("/api/credits", creditRoute);
 app.use("/api/google", googleAuth);
 app.use("/api/notifications", settingRoute);
 
-// Health check endpoint
 app.get("/", async (req, res) => {
   try {
-    await db.query('SELECT 1');
+    await db.query("SELECT 1");
     res.json({
       success: true,
       message: "Server is running and database is connected",
@@ -66,44 +68,38 @@ app.get("/", async (req, res) => {
     console.log(err);
     res.status(500).json({
       success: false,
-      message: 'Database connection failed',
+      message: "Database connection failed",
       error: err.message
     });
   }
 });
 
-// 404 Not Found handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: 'Route not found',
+    message: "Route not found",
     path: req.path
   });
 });
 
-
-// Global error handling middleware
 app.use((err, req, res, next) => {
-  console.error('Global error handler:', err);
+  console.error("Global error handler:", err);
 
   const statusCode = err.statusCode || 500;
-  const message = err.message || 'Internal server error';
+  const message = err.message || "Internal server error";
 
   res.status(statusCode).json({
     success: false,
-    message: message,
-    error: process.env.NODE_ENV === 'development' ? err : undefined
+    message,
+    error: process.env.NODE_ENV === "development" ? err : undefined
   });
 });
 
-
 const startServer = async () => {
   try {
-    // Test database connection
     await db.query("SELECT 1");
     console.log("MySQL connected successfully");
 
-    // Start server
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });

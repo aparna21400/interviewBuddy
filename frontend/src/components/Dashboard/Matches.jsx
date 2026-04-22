@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, RefreshCcw, MessageSquare, Zap, Clock, Users, X, ChevronDown } from "lucide-react";
 import api from '../lib/api';
+import { useNavigate } from "react-router-dom";
+
 
 const PROFICIENCY_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 
 const Matches = () => {
+  const navigate = useNavigate();
+  const [successMessage, setSuccessMessage] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedFilters, setSelectedFilters] = useState(["All"]);
   const [peers, setPeers] = useState([]);
@@ -18,7 +22,7 @@ const Matches = () => {
   const [availableTime, setAvailableTime] = useState('');
   const [proficiencyLevel, setProficiencyLevel] = useState('');
   const [requestLoading, setRequestLoading] = useState(false);
-
+  const [mySkills, setMySkills] = useState([]);
   useEffect(() => {
     if (showModal) {
       document.body.style.overflow = 'hidden';
@@ -37,10 +41,15 @@ const Matches = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [peersRes, skillsRes] = await Promise.all([
+        const [peersRes, skillsRes, mySkillsRes] = await Promise.all([
           api.getAvailablePeers(),
-          api.request('/skills', { method: 'GET' })
+          api.request('/skills', { method: 'GET' }),
+          api.request('/skills/user', { method: 'GET' })
         ]);
+
+        if (mySkillsRes.success) {
+          setMySkills(mySkillsRes.skills || []);
+        }
 
         if (peersRes.success) {
           setPeers(peersRes.peers);
@@ -91,12 +100,15 @@ const Matches = () => {
   };
 
   const handleRequestInterview = (peer) => {
-    setSelectedPeer(peer);
+    setSelectedPeer(peer); // only for suggestion context
 
-    const skillNames = (peer.skills || '').split(', ');
-    const firstSkill = allSkills.find((s) => s.name === skillNames[0]);
+    const peerSkillNames = peer.skills
+      ? peer.skills.split(', ').filter(Boolean)
+      : [];
 
-    setSelectedSkillId(firstSkill ? String(firstSkill.id) : '');
+    const suggestedSkill = allSkills.find((s) => peerSkillNames.includes(s.name));
+
+    setSelectedSkillId(suggestedSkill ? String(suggestedSkill.id) : '');
     setAvailableTime('');
     setProficiencyLevel('');
     setShowModal(true);
@@ -116,22 +128,32 @@ const Matches = () => {
     setRequestLoading(true);
 
     try {
-      const res = await api.requestInterview(
-        selectedSkillId,
+      const res = await api.createMatchRequest(
+        selectedPeer.id,
+        Number(selectedSkillId),
         proficiencyLevel.toLowerCase(),
         availableTime
       );
 
       if (res.success) {
-        alert('Interview request sent successfully!');
+        setSuccessMessage("Interview request submitted successfully. You can track it in Schedule.");
         closeModal();
+
+        setTimeout(() => {
+          navigate("/dashboard/schedule");
+        }, 1200);
       }
+
     } catch (err) {
-      alert(err?.data?.message || err?.message || 'Failed to send request');
+      alert(err?.data?.error || err?.message || 'Failed to send request');
     } finally {
       setRequestLoading(false);
     }
   };
+
+  const myPracticeSkills = mySkills.filter(
+    (skill) => skill.level === 'want_practice'
+  );
 
   const filteredPeers = peers.filter((peer) => {
     const skillList = (peer.skills || '').split(', ');
@@ -147,12 +169,27 @@ const Matches = () => {
 
     return matchesSearch && matchesFilters;
   });
+  const filterOptions = [
+    "All",
+    ...allSkills.map((skill) => skill.name)
+  ];
 
+  const selectedPeerSkills = selectedPeer?.skills
+    ? allSkills.filter((skill) =>
+      selectedPeer.skills.split(', ').includes(skill.name)
+    )
+    : [];
   if (loading) return <div className="max-w-7xl mx-auto p-8">Loading...</div>;
   if (error) return <div className="max-w-7xl mx-auto p-8 text-red-500">{error}</div>;
 
+  const currentUserHasPracticeSkills = peers.length > 0 || allSkills.length > 0; // temporary fallback
   return (
     <>
+      {successMessage && (
+        <div className="max-w-7xl mx-auto mb-4 rounded-2xl bg-green-50 border border-green-200 px-4 py-3 text-green-700 text-sm font-medium">
+          {successMessage}
+        </div>
+      )}
       <div
         className={`max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500 ${showModal ? 'pointer-events-none select-none overflow-hidden h-[calc(100vh-2rem)]' : ''
           }`}
@@ -194,7 +231,7 @@ const Matches = () => {
               <Filter size={20} />
             </div>
 
-            {["All", "DSA", "System Design", "Behavioral", "Frontend", "Backend"].map((tab) => {
+            {filterOptions.map((tab) => {
               const isActive = selectedFilters.includes(tab);
 
               return (
@@ -223,8 +260,9 @@ const Matches = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {filteredPeers.length > 0 ? (
               filteredPeers.map((peer) => {
-                const skillList = (peer.skills || '').split(', ');
-
+                const skillList = peer.skills
+                  ? peer.skills.split(', ').filter(Boolean)
+                  : [];
                 return (
                   <div
                     key={peer.id}
@@ -278,14 +316,31 @@ const Matches = () => {
                       onClick={() => handleRequestInterview(peer)}
                       className="w-full bg-[#2cc6b3] hover:bg-[#25a898] text-white py-4 rounded-2xl font-bold text-sm shadow-lg shadow-[#2cc6b3]/20 transition-all flex items-center justify-center gap-2 active:scale-95"
                     >
-                      <MessageSquare size={18} /> Request Interview
-                    </button>
+                      <MessageSquare size={18} /> Request for This Skill                    </button>
                   </div>
                 );
               })
             ) : (
-              <div className="col-span-3 py-20 text-center bg-white rounded-[32px] border border-dashed border-gray-200">
-                <p className="text-gray-400 font-medium">No matches found for "{searchTerm}"</p>
+              <div className="col-span-3 py-20 text-center bg-white rounded-[32px] border border-dashed border-gray-200 px-6">
+                <p className="text-gray-700 font-semibold text-lg">No suitable matches found</p>
+
+                {searchTerm ? (
+                  <p className="text-gray-400 font-medium mt-2">
+                    No matches found for "{searchTerm}".
+                  </p>
+                ) : myPracticeSkills.length === 0 ? (
+                  <p className="text-gray-400 font-medium mt-2">
+                    Add at least one practice skill to see relevant interviewers.
+                  </p>
+                ) : selectedFilters.includes("All") ? (
+                  <p className="text-gray-400 font-medium mt-2">
+                    No peers currently match the skills you want to practice.
+                  </p>
+                ) : (
+                  <p className="text-gray-400 font-medium mt-2">
+                    No peers found for the selected skill filter.
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -303,7 +358,9 @@ const Matches = () => {
             <div className="flex items-start justify-between gap-4 mb-5">
               <div>
                 <h3 className="text-xl font-bold text-gray-800 leading-tight">Request Interview</h3>
-                <p className="text-sm text-gray-500 mt-1">with {selectedPeer.name}</p>
+                <p className="text-sm text-gray-500 mt-1">
+                  We’ll match you with a suitable interviewer based on this skill.
+                </p>
               </div>
 
               <button
@@ -325,7 +382,7 @@ const Matches = () => {
                     onChange={(e) => setSelectedSkillId(e.target.value)}
                     className="w-full appearance-none px-4 py-3.5 rounded-2xl bg-[#f6f7f9] border border-transparent text-sm text-gray-700 font-medium outline-none focus:ring-2 focus:ring-[#2cc6b3]/20 focus:bg-[#f6f7f9]">
                     <option value="">Select a skill</option>
-                    {allSkills.map((skill) => (
+                    {selectedPeerSkills.map((skill) => (
                       <option key={skill.id} value={skill.id}>
                         {skill.name}
                       </option>
@@ -386,6 +443,9 @@ const Matches = () => {
                   min={new Date(Date.now() + 60000).toISOString().slice(0, 16)}
                   className="w-full px-4 py-3.5 rounded-2xl bg-[#f6f7f9] border border-transparent text-sm text-gray-700 font-medium outline-none focus:ring-2 focus:ring-[#2cc6b3]/20 focus:bg-[#f6f7f9]" />
               </div>
+              <p className="text-xs text-gray-500">
+                Suggested from the selected profile. The system will assign the best available interviewer for your chosen skill.
+              </p>
             </div>
 
             <div className="flex gap-3 mt-6">
@@ -397,11 +457,10 @@ const Matches = () => {
 
               <button
                 onClick={handleSubmitRequest}
-                disabled={requestLoading}
+                disabled={requestLoading || selectedPeerSkills.length === 0}
                 className="flex-1 py-3.5 rounded-2xl bg-[#2cc6b3] text-white text-sm font-bold shadow-lg shadow-[#2cc6b3]/20 hover:bg-[#25a898] transition-all disabled:opacity-60"
               >
-                {requestLoading ? 'Sending...' : 'Send Request'}
-              </button>
+                {requestLoading ? 'Sending...' : selectedPeerSkills.length === 0 ? 'No Skills Available' : 'Send Request'}              </button>
             </div>
           </div>
         </div >
