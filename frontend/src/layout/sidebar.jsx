@@ -4,13 +4,14 @@ import {
   LayoutDashboard, Users, Calendar, UserPlus,
   Coins, MessageSquare, Settings, ChevronLeft
 } from "lucide-react";
+import { useState } from "react";
 import logo from "../assets/logo.png";
 const Sidebar = ({ user }) => {
   // Logic: If user exists and has a name, use it. Otherwise, we show the setup button.
   const displayName = user?.displayName || user?.name || "";
   const hasProfile = !!displayName;
   const displayUni = user?.university;
-
+  const [collapsed, setCollapsed] = useState(false); 
   const menuItems = [
     { icon: <LayoutDashboard size={20} />, label: "Dashboard", path: "/dashboard" },
     { icon: <Users size={20} />, label: "Matches", path: "/dashboard/matches" },
@@ -30,8 +31,13 @@ const Sidebar = ({ user }) => {
 </div> */}
           PeerInterview
         </div>
-        <button className="w-6 h-6 border border-gray-100 rounded-full flex items-center justify-center text-gray-300 hover:text-gray-500 bg-white absolute -right-3 top-20 shadow-sm">
-          <ChevronLeft size={14} />
+
+        {/* Toggle */}
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className="absolute -right-3 top-20 w-6 h-6 rounded-full border bg-white flex items-center justify-center"
+        >
+          {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
       </div>
 
@@ -53,16 +59,15 @@ const Sidebar = ({ user }) => {
         ))}
       </nav>
 
-      {/* 2. Bottom Section: Swaps between Button and Profile Pill */}
-      <div className="p-4 border-t border-gray-50 mt-auto">
+      {/* Bottom Section */}
+      <div className="p-3 border-t border-gray-100 mt-auto">
+
         {!hasProfile ? (
-          /* STATE A: Setup Profile Button */
-          <NavLink
-            to="/dashboard/profile"
-            className="flex items-center justify-center gap-2 w-full py-3.5 rounded-[22px] bg-[#2cc6b3] text-white font-bold text-sm shadow-lg shadow-[#2cc6b3]/20 hover:bg-[#25b3a2] transition-all active:scale-95"
-          >
-            <UserPlus size={18} />
-            <span>Setup Profile</span>
+          <NavLink to="/dashboard/profile">
+            <div className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-white font-bold bg-gradient-to-r from-teal-400 to-blue-500 hover:scale-105 transition-all">
+              <UserPlus size={18} />
+              {!collapsed && <span>Setup Profile</span>}
+            </div>
           </NavLink>
         ) : (
           /* STATE B: The Profile Pill (Your Shared UI) */
@@ -92,6 +97,7 @@ const Sidebar = ({ user }) => {
             </div>
           </NavLink>
         )}
+
       </div>
     </aside>
   );

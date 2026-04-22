@@ -1,8 +1,8 @@
 import React from "react";
-import { useNavigate } from "react-router-dom"; // Step 1: Import the hook
+import { useNavigate } from "react-router-dom";
 
 const Hero = ({ onOpenAuth }) => {
-  const navigate = useNavigate(); // Step 2: Initialize navigate
+  const navigate = useNavigate(); // (kept, but optional)
 
   return (
     <section className="font-family-DM Sans relative pt-32 pb-28 text-center px-6 overflow-hidden bg-transparent">
@@ -15,14 +15,16 @@ const Hero = ({ onOpenAuth }) => {
 
         {/* Heading */}
         <h1 className="text-4xl md:text-6xl font-extrabold leading-tight mb-6">
-          <span className="bg-clip-text text-[#131c59]">
-            Practice interviews {" "} <br /><span className="text-white">Land the role</span>
+          <span className="text-[#131c59]">
+            Practice interviews <br />
+            <span className="text-white">Land the role</span>
           </span>
         </h1>
 
         {/* Subtext */}
         <p className="text-gray-300 text-lg md:text-xl mb-10 leading-relaxed">
-          Connect with peers, give and receive mock interviews, and get honest feedback <br />All in a community built on reciprocity.
+          Connect with peers, give and receive mock interviews, and get honest feedback <br />
+          All in a community built on reciprocity.
         </p>
 
         {/* Buttons */}
@@ -35,9 +37,10 @@ const Hero = ({ onOpenAuth }) => {
             Get Started Free
           </button>
 
+          {/* LOGIN (same logic) */}
           <button
             onClick={() => onOpenAuth("login")}
-            className="bg-white/10 backdrop-blur-md border hover:border-white/20 font-sans transition-all px-8 py-3 rounded-lg font-semibold text-white"
+            className="bg-white/10 backdrop-blur-md border border-white/20 hover:border-white/40 font-sans transition-all px-8 py-3 rounded-lg font-semibold text-white"
           >
             I have an Account
           </button>
