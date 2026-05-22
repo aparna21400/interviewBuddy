@@ -7,22 +7,31 @@ const SCOPES = [
   'https://www.googleapis.com/auth/calendar.events'
 ];
 
-const oauth2Client = new google.auth.OAuth2(
-  process.env.GOOGLE_CLIENT_ID,
-  process.env.GOOGLE_CLIENT_SECRET,
-  process.env.GOOGLE_REDIRECT_URI
-);
+// CREATE OAUTH CLIENT
+const createOAuthClient = () => {
+  return new google.auth.OAuth2(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    process.env.GOOGLE_REDIRECT_URI
+  );
+};
 
+// GENERATE STATE
 export const generateState = (userId) => {
   const nonce = crypto.randomBytes(16).toString('hex');
+
   const payload = `${userId}:${nonce}:${Date.now()}`;
+
   return Buffer.from(payload, 'utf8').toString('base64url');
 };
 
+// PARSE STATE
 export const parseState = (state) => {
   try {
     const decoded = Buffer.from(state, 'base64url').toString('utf8');
+
     const [userIdStr, nonce, timestamp] = decoded.split(':');
+
     const userId = Number(userIdStr);
 
     if (!userId || Number.isNaN(userId) || !nonce || !timestamp) {
@@ -30,18 +39,27 @@ export const parseState = (state) => {
     }
 
     const ageMs = Date.now() - Number(timestamp);
-    if (ageMs > 15 * 60 * 1000) { 
+
+    if (ageMs > 15 * 60 * 1000) {
       throw new Error('State parameter expired');
     }
 
-    return { userId, nonce, timestamp: Number(timestamp) };
+    return {
+      userId,
+      nonce,
+      timestamp: Number(timestamp),
+    };
+
   } catch (error) {
     console.error('Failed to parse OAuth state:', error);
     throw error;
   }
 };
 
+// GET GOOGLE AUTH URL
 export const getAuthUrl = (state) => {
+  const oauth2Client = createOAuthClient();
+
   return oauth2Client.generateAuthUrl({
     access_type: 'offline',
     scope: SCOPES,
@@ -50,12 +68,25 @@ export const getAuthUrl = (state) => {
   });
 };
 
+// SAVE USER TOKENS
 export const saveUserTokens = async (userId, code) => {
   try {
+    const oauth2Client = createOAuthClient();
+
     const { tokens } = await oauth2Client.getToken(code);
+
     oauth2Client.setCredentials(tokens);
 
-    const refreshToken = tokens.refresh_token || (await db.query('SELECT google_refresh_token FROM users WHERE id = ?', [userId]))[0][0].google_refresh_token;
+    const [rows] = await db.query(
+      'SELECT google_refresh_token FROM users WHERE id = ?',
+      [userId]
+    );
+
+    const existingRefreshToken =
+      rows.length > 0 ? rows[0].google_refresh_token : null;
+
+    const refreshToken =
+      tokens.refresh_token || existingRefreshToken;
 
     await db.query(
       `UPDATE users
@@ -63,36 +94,42 @@ export const saveUserTokens = async (userId, code) => {
            google_refresh_token = ?,
            google_calendar_connected = 1
        WHERE id = ?`,
-      [tokens.access_token, refreshToken, userId]
+      [
+        tokens.access_token,
+        refreshToken,
+        userId,
+      ]
     );
 
-    console.log('Saved tokens for user', userId, { accessToken: !!tokens.access_token, refreshToken: !!refreshToken });
+    console.log('Saved Google tokens for user', userId);
 
     return { success: true };
+
   } catch (error) {
-    console.error('Error saving user tokens for user', userId, error);
+    console.error('Error saving user tokens:', error);
     throw error;
   }
 };
 
+// REFRESH ACCESS TOKEN
 const refreshAccessToken = async (userId, refreshToken) => {
   try {
     if (!refreshToken) {
-      throw new Error('Missing refresh token for user ' + userId);
+      throw new Error(`Missing refresh token for user ${userId}`);
     }
+
+    const oauth2Client = createOAuthClient();
 
     oauth2Client.setCredentials({
-      refresh_token: refreshToken
+      refresh_token: refreshToken,
     });
 
-    const tokenResponse = await oauth2Client.refreshAccessToken();
-    const credentials = tokenResponse?.credentials;
+    const { credentials } =
+      await oauth2Client.refreshAccessToken();
 
-    if (!credentials || !credentials.access_token) {
-      throw new Error('Failed to refresh access token for user ' + userId);
+    if (!credentials?.access_token) {
+      throw new Error('Failed to refresh access token');
     }
-
-    oauth2Client.setCredentials(credentials);
 
     await db.query(
       `UPDATE users
@@ -101,97 +138,201 @@ const refreshAccessToken = async (userId, refreshToken) => {
       [credentials.access_token, userId]
     );
 
-    console.log('Refreshed access token for user', userId);
+    console.log('Access token refreshed for user', userId);
 
     return credentials.access_token;
+
   } catch (error) {
-    console.error('Error refreshing access token for user', userId, error);
+    console.error('Error refreshing access token:', error);
     throw error;
   }
 };
 
+// GET VALID ACCESS TOKEN
 const getValidAccessToken = async (userId) => {
   let users;
+
   try {
     [users] = await db.query(
-      'SELECT google_access_token, google_refresh_token FROM users WHERE id = ?',
+      `SELECT google_access_token,
+              google_refresh_token
+       FROM users
+       WHERE id = ?`,
       [userId]
     );
 
-    if (!users.length || !users[0].google_refresh_token) {
-      throw new Error('No Google tokens found for user ' + userId);
+    if (!users.length) {
+      throw new Error('User not found');
     }
 
-    const { google_access_token, google_refresh_token } = users[0];
+    const {
+      google_access_token,
+      google_refresh_token,
+    } = users[0];
+
+    if (!google_refresh_token) {
+      throw new Error('No refresh token found');
+    }
+
+    const oauth2Client = createOAuthClient();
 
     oauth2Client.setCredentials({
       access_token: google_access_token,
-      refresh_token: google_refresh_token
+      refresh_token: google_refresh_token,
     });
 
-    const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
-    await calendar.calendarList.list({ maxResults: 1 });
+    // TEST TOKEN
+    const calendar = google.calendar({
+      version: 'v3',
+      auth: oauth2Client,
+    });
 
-    console.log('Existing access token valid for user', userId);
+    await calendar.calendarList.list({
+      maxResults: 1,
+    });
+
+    console.log('Existing token valid for user', userId);
 
     return google_access_token;
+
   } catch (error) {
-    console.warn('Token validation failed for user', userId, 'error', error.message || error);
-    if (users && users.length > 0 && (error.code === 401 || error?.response?.status === 401 || /invalid_grant/i.test(error.message || ''))) {
-      return await refreshAccessToken(userId, users[0].google_refresh_token);
+    console.warn(
+      'Token validation failed:',
+      error.message
+    );
+
+    if (
+      users &&
+      users.length > 0 &&
+      (
+        error.code === 401 ||
+        error?.response?.status === 401 ||
+        /invalid_grant/i.test(error.message || '')
+      )
+    ) {
+      return await refreshAccessToken(
+        userId,
+        users[0].google_refresh_token
+      );
     }
+
     throw error;
   }
 };
 
-export const createMeetLink = async (userId, interviewDetails) => {
+// CREATE GOOGLE MEET LINK
+export const createMeetLink = async (
+  userId,
+  interviewDetails
+) => {
   try {
-    const accessToken = await getValidAccessToken(userId);
-    oauth2Client.setCredentials({ access_token: accessToken });
+    const accessToken =
+      await getValidAccessToken(userId);
 
-    const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
+    const [users] = await db.query(
+      `SELECT google_refresh_token
+       FROM users
+       WHERE id = ?`,
+      [userId]
+    );
 
-    // Calculate end time (45 minutes from start)
-    const startTime = new Date(interviewDetails.scheduled_time);
-    const endTime = new Date(startTime.getTime() + 45 * 60 * 1000);
+    const refreshToken =
+      users[0].google_refresh_token;
+
+    const oauth2Client = createOAuthClient();
+
+    oauth2Client.setCredentials({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    });
+
+    const calendar = google.calendar({
+      version: 'v3',
+      auth: oauth2Client,
+    });
+
+    const startTime = new Date(
+      interviewDetails.scheduled_time
+    );
+
+    const endTime = new Date(
+      startTime.getTime() + 45 * 60 * 1000
+    );
 
     const event = {
-      summary: `Interview: ${interviewDetails.skill} - ${interviewDetails.level}`,
-      description: `Interview scheduled between ${interviewDetails.requester_name} and ${interviewDetails.interviewer_name}`,
+      summary: `Interview - ${interviewDetails.level}`,
+
+      description:
+        `Interview between ` +
+        `${interviewDetails.requester_name} ` +
+        `and ${interviewDetails.interviewer_name}`,
+
       start: {
         dateTime: startTime.toISOString(),
         timeZone: 'Asia/Kolkata',
       },
+
       end: {
         dateTime: endTime.toISOString(),
         timeZone: 'Asia/Kolkata',
       },
+
+      attendees: [
+        {
+          email: interviewDetails.requester_email,
+        },
+        {
+          email: interviewDetails.interviewer_email,
+        },
+      ],
+
       conferenceData: {
         createRequest: {
-          requestId: `interview-${interviewDetails.id}-${Date.now()}`,
-          conferenceSolutionKey: { type: 'hangoutsMeet' },
+          requestId:
+            `interview-${interviewDetails.id}-${Date.now()}`,
+
+          conferenceSolutionKey: {
+            type: 'hangoutsMeet',
+          },
         },
       },
-      attendees: [
-        { email: interviewDetails.requester_email },
-        { email: interviewDetails.interviewer_email }
-      ],
     };
 
     const response = await calendar.events.insert({
       calendarId: 'primary',
       resource: event,
       conferenceDataVersion: 1,
+      sendUpdates: 'all',
     });
 
+    console.log(
+      'FULL GOOGLE EVENT RESPONSE:',
+      JSON.stringify(response.data, null, 2)
+    );
+
     const meetLink = response.data.hangoutLink;
+
     const eventId = response.data.id;
 
-    console.log('Google Meet link created for user', userId, 'eventId', eventId, 'meetLink', meetLink);
+    if (!meetLink) {
+      throw new Error(
+        'Google Meet link was not generated'
+      );
+    }
 
-    return { meetLink, eventId };
+    console.log('Meet link created:', meetLink);
+
+    return {
+      meetLink,
+      eventId,
+    };
+
   } catch (error) {
-    console.error('Error creating Meet link for user', userId, error);
+    console.error(
+      'Error creating Google Meet link:',
+      error
+    );
+
     throw error;
   }
 };

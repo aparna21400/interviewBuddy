@@ -171,7 +171,7 @@ export const getInterviewById = async (req, res) => {
     if (interview.requester_id !== user_id && interview.interviewer_id !== user_id) {
       return res.status(403).json({ error: 'Access denied' });
     }
-
+    console.log("Authenticated User:", req.user);
     res.json(interview);
 
   } catch (error) {
@@ -182,79 +182,32 @@ export const getInterviewById = async (req, res) => {
 // UPDATE INTEVIEW
 export const updateInterviewStatus = async (req, res) => {
   const { id } = req.params;
-  const { status, meet_link, scheduled_time } = req.body;
-  const user_id = req.user.id
+  let { status, meet_link, scheduled_time } = req.body; // let use karo
+  const user_id = req.user.id;
 
-  const allowedStatuses = [
-    'accepted', 'rejected', 'scheduled', 'rescheduled',
-    'in_progress', 'completed', 'cancelled'
-  ];
+  const allowedStatuses = ['accepted', 'rejected', 'scheduled',
+    'rescheduled', 'in_progress', 'completed', 'cancelled'];
 
   if (!allowedStatuses.includes(status)) {
     return res.status(400).json({ error: 'Invalid status' });
   }
-  if (status === 'accepted' && interview.interviewer_id === user_id) {
-    try {
-      const scheduledTime =
-        interview.scheduled_time || new Date(Date.now() + 24 * 60 * 60 * 1000);
 
-      finalMeetLink = `https://meet.google.com/mock-${id}`;
-
-      const [users] = await db.query(
-        'SELECT google_calendar_connected FROM users WHERE id = ?',
-        [user_id]
-      );
-
-      if (users.length && users[0].google_calendar_connected === 1) {
-        const [interviewDetails] = await db.query(
-          `SELECT i.*, u1.name as requester_name, u1.email as requester_email,
-                u2.name as interviewer_name, u2.email as interviewer_email
-         FROM interviews i
-         JOIN users u1 ON i.requester_id = u1.id
-         JOIN users u2 ON i.interviewer_id = u2.id
-         WHERE i.id = ?`,
-          [id]
-        );
-
-        if (interviewDetails.length) {
-          const { meetLink, eventId: googleEventId } =
-            await createMeetLink(user_id, interviewDetails[0]);
-
-          finalMeetLink = meetLink;
-          eventId = googleEventId;
-        }
-      }
-
-      // IMPORTANT: force scheduled status
-      status = "scheduled";
-      scheduled_time = scheduledTime;
-
-    } catch (err) {
-      console.error("Scheduling error:", err);
-    }
-  }
   try {
-    const [rows] = await db.query(
-      'SELECT * FROM interviews WHERE id = ?',
-      [id]
-    );
+    const [rows] = await db.query('SELECT * FROM interviews WHERE id = ?', [id]);
 
-    if (!rows.length) {
-      return res.status(404).json({ error: 'Interview not found' });
+    if (!rows.length) return res.status(404).json({ error: 'Interview not found' });
+
+    const interview = rows[0]; // PEHLE define karo
+
+    // Role checks
+    if (['accepted', 'rejected'].includes(status) && interview.interviewer_id !== user_id) {
+      return res.status(403).json({ error: 'Only interviewer can accept/reject' });
     }
 
-    const interview = rows[0];
-
-    // Role-based checks
-    if (['accepted', 'rejected'].includes(status) && req.user.role !== 'interviewer') {
-      return res.status(403).json({ error: 'Only interviewer role can accept/reject' });
+    if (['cancelled', 'rescheduled'].includes(status) && interview.requester_id !== user_id) {
+      return res.status(403).json({ error: 'Only requester can cancel/reschedule' });
     }
 
-    if (['cancelled', 'rescheduled'].includes(status) && req.user.role !== 'requester') {
-      return res.status(403).json({ error: 'Only requester role can cancel/reschedule' });
-    }
-
-    // Participant check fallback
     if (interview.requester_id !== user_id && interview.interviewer_id !== user_id) {
       return res.status(403).json({ error: 'Not participant in this interview' });
     }
@@ -264,63 +217,72 @@ export const updateInterviewStatus = async (req, res) => {
 
     if (status === 'accepted' && interview.interviewer_id === user_id) {
       try {
-        // Check if interviewer has Google Calendar connected
         const [users] = await db.query(
-          'SELECT google_calendar_connected, email FROM users WHERE id = ?',
-          [user_id]
+          'SELECT google_calendar_connected FROM users WHERE id = ?', [user_id]
         );
+
+        const scheduledTime = interview.scheduled_time ||
+          new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+        finalMeetLink = `https://meet.google.com/mock-${id}`;
+        status = 'scheduled'; // ab kaam karega kyunki let hai
+        scheduled_time = scheduledTime;
 
         if (users.length && users[0].google_calendar_connected === 1) {
           const [interviewDetails] = await db.query(
-            `SELECT i.*, u1.name as requester_name, u1.email as requester_email,
-                    u2.name as interviewer_name, u2.email as interviewer_email
-             FROM interviews i
-             JOIN users u1 ON i.requester_id = u1.id
-             JOIN users u2 ON i.interviewer_id = u2.id
-             WHERE i.id = ?`,
+            `SELECT 
+      i.*,
+      s.name as skill,
+      u1.name as requester_name,
+      u1.email as requester_email,
+      u2.name as interviewer_name,
+      u2.email as interviewer_email
+   FROM interviews i
+   JOIN users u1 ON i.requester_id = u1.id
+   JOIN users u2 ON i.interviewer_id = u2.id
+   LEFT JOIN skills s ON i.skill_id = s.id
+   WHERE i.id = ?`,
             [id]
           );
 
-          if (interviewDetails.length && interviewDetails[0].scheduled_time) {
-            const { meetLink, eventId: googleEventId } = await createMeetLink(user_id, interviewDetails[0]);
+          if (interviewDetails.length) {
+            const { meetLink, eventId: googleEventId } =
+              await createMeetLink(user_id, interviewDetails[0]);
             finalMeetLink = meetLink;
             eventId = googleEventId;
           }
         }
-      } catch (meetError) {
-        console.error('Error creating Meet link:', meetError);
-        // Continue without Meet link if creation fails
+      } catch (err) {
+        console.error('Scheduling error:', err);
+        return res.status(500).json({
+          success: false,
+          error: err.message
+        });
       }
     }
 
     const completed_at = status === 'completed' ? new Date() : null;
 
     await db.query(
-      `UPDATE interviews
-       SET status = ?,
-           meet_link = COALESCE(?, meet_link),
-           scheduled_time = COALESCE(?, scheduled_time),
-           completed_at = COALESCE(?, completed_at),
-           google_event_id = COALESCE(?, google_event_id)
-       WHERE id = ?`,
+      `UPDATE interviews SET status = ?, meet_link = COALESCE(?, meet_link),
+       scheduled_time = COALESCE(?, scheduled_time),
+       completed_at = COALESCE(?, completed_at),
+       google_event_id = COALESCE(?, google_event_id) WHERE id = ?`,
       [status, finalMeetLink, scheduled_time, completed_at, eventId, id]
     );
 
-    // Return updated interview
     const [updated] = await db.query(
-      `SELECT i.*,
-              u1.name AS requester_name,
-              u2.name AS interviewer_name
+      `SELECT i.*, u1.name AS requester_name, u2.name AS interviewer_name
        FROM interviews i
        JOIN users u1 ON i.requester_id = u1.id
        JOIN users u2 ON i.interviewer_id = u2.id
-       WHERE i.id = ?`,
-      [id]
+       WHERE i.id = ?`, [id]
     );
 
     res.json({ success: true, interview: updated[0] });
 
   } catch (error) {
+    console.error(error);
     res.status(500).json({ error: 'Failed to update interview' });
   }
 };
