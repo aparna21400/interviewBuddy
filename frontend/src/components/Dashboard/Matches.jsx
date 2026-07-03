@@ -314,7 +314,9 @@ const Matches = () => {
 
                     <button
                       onClick={() => handleRequestInterview(peer)}
-                      className="w-full bg-[#2cc6b3] hover:bg-[#25a898] text-white py-4 rounded-2xl font-bold text-sm shadow-lg shadow-[#2cc6b3]/20 transition-all flex items-center justify-center gap-2 active:scale-95"
+                      className="w-full bg-gradient-to-r from-[#0F6BFF] to-[#12B5FF]
+text-white
+shadow-[0_10px_30px_rgba(18,181,255,0.25)]  py-4 rounded-2xl font-bold text-sm  transition-all flex items-center justify-center gap-2 active:scale-95"
                     >
                       <MessageSquare size={18} /> Request for This Skill                    </button>
                   </div>

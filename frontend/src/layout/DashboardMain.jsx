@@ -60,12 +60,21 @@ const Dashboard = () => {
   };
 
   const upcomingEvents = useMemo(() => {
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
     return events
-      .filter((e) => new Date(e.date) >= new Date().setHours(0, 0, 0, 0))
-      .sort((a, b) => new Date(a.date) - new Date(b.date));
+      .map((e) => ({
+        ...e,
+        dateObj: new Date(`${e.date}T${e.time || "00:00"}`),
+      }))
+      .filter((e) => e.dateObj >= now)
+      .sort((a, b) => a.dateObj - b.dateObj);
   }, [events]);
 
-  const nextEvent = upcomingEvents[0];
+  const nextEvent = useMemo(() => {
+    return upcomingEvents.length > 0 ? upcomingEvents[0] : null;
+  }, [upcomingEvents]);
 
   const stats = [
     { label: "Rating", value: "4.6", icon: <Star />, color: "from-yellow-400 to-yellow-500" },
@@ -75,16 +84,16 @@ const Dashboard = () => {
   ];
 
   return (
-    <div className="p-6 lg:p-10 space-y-8">
+    <div className="p-6 lg:p-10 space-y-8 ">
 
       {/* HEADER */}
       <div>
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-teal-500 to-blue-500 bg-clip-text text-transparent">
+        <h1 className="text-3xl font-bold bg-sky-900 bg-clip-text text-transparent">
           {greeting}
         </h1>
-        <p className="text-sm text-slate-500">
-          Manage your interviews and stay consistent 🚀
-        </p>
+        <span className="text-sm text-sky-700">
+          Manage your interviews and stay consistent
+        </span>
       </div>
 
       {/* STATS */}
@@ -92,13 +101,13 @@ const Dashboard = () => {
         {stats.map((item, i) => (
           <div
             key={i}
-            className="bg-[#0fda5d] backdrop-blur-md border border-white/40 rounded-2xl p-5 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+            className="bg-white border border-[#E5EEFF] backdrop-blur-md rounded-2xl p-5 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
           >
             <div className={`w-10 h-10 flex items-center justify-center rounded-xl mb-3 text-white bg-gradient-to-r ${item.color}`}>
               {item.icon}
             </div>
             <h3 className="text-xl font-bold text-slate-900">{item.value}</h3>
-            <p className="text-xs text-white">{item.label}</p>
+            <p className="text-xs text-black font-medium">{item.label}</p>
           </div>
         ))}
       </div>
@@ -121,7 +130,7 @@ const Dashboard = () => {
           )}
 
           {/* CALENDAR */}
-          <div className="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-md border border-white/50">
+          <div className="bg-white/80 backdrop-blur-xl border border-white/50 p-6 rounded-2xl shadow-md ">
             <div className="flex items-center gap-2 mb-4">
               <CalendarDays size={18} className="text-blue-500" />
               <h2 className="font-semibold text-slate-900">
@@ -140,7 +149,7 @@ const Dashboard = () => {
         </div>
 
         {/* RIGHT */}
-        <div className="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-md border border-white/50 flex flex-col">
+        <div className="bg-gradient-to-br from-[#FFFFFF] to-[#F4F8FF] border border-[#DCE8FF] backdrop-blur-md p-6 rounded-2xl shadow-md flex flex-col">
 
           <h2 className="font-semibold text-slate-900 mb-4">
             Upcoming Meetings
@@ -168,12 +177,12 @@ const Dashboard = () => {
             )}
           </div>
 
-          <button
+          {/* <button
             onClick={() => setShowModal(true)}
             className="mt-6 py-3 bg-gradient-to-r from-teal-500 to-blue-600 text-white rounded-xl text-sm font-semibold hover:opacity-90 transition"
           >
             + Schedule Meeting
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -196,7 +205,7 @@ const Dashboard = () => {
       </div>
 
       {/* STREAK */}
-      <div className="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-md border border-white/50 flex justify-between items-center">
+      <div className="bg-gradient-to-r from-[#12B5FF] via-[#0F6BFF] to-[#0A46D3] p-6 rounded-2xl shadow-md border border-white/50 flex justify-between items-center">
         <div className="flex items-center gap-3">
           <Flame className="text-orange-500" />
           <div>

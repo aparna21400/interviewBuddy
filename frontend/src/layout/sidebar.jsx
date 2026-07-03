@@ -21,10 +21,10 @@ const Sidebar = ({ user }) => {
   ];
 
   return (
-    <aside className="w-64 h-screen bg-[#c8ebf2] border-r border-gray-100 flex flex-col fixed left-0 top-0 z-20">
+    <aside className="w-64 h-screen bg-gradient-to-b from-[#021B4E] via-[#032B8C] to-[#021B4E] border-r border-white/10 flex flex-col fixed left-0 top-0 z-20">
       {/* Logo Section */}
       <div className="p-6 mb-2 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-gray-800 font-bold text-xl tracking-tight">
+        <div className="flex items-center gap-2 text-white font-bold text-xl tracking-tight">
           {/* <div className="w12 h-12 bg-[#2cc6b3] rounded-xl flex items-center justify-center shadow-lg shadow-[#2cc6b3]/20">
   <img src="{logo}" alt="Logo" className="h-4 w-auto object-contain" />
 </div> */}
@@ -44,7 +44,7 @@ const Sidebar = ({ user }) => {
             end={item.path === "/dashboard"}
             className={({ isActive }) => `
               flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 group
-              ${isActive ? "bg-[#e6f6f4] text-[#2cc6b3] font-bold shadow-sm" : "text-gray-400 hover:bg-gray-50 hover:text-gray-600"}
+              ${isActive ? "bg-gradient-to-r from-[#0F6BFF] to-[#12B5FF]text-white font-extrabold shadow-sm" : "text-gray-400 hover:bg-gray-50 hover:text-gray-600"}
             `}
           >
             <span className="transition-colors">{item.icon}</span>

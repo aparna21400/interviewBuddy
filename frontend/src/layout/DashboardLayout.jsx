@@ -8,7 +8,7 @@ const DashboardLayout = () => {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="relative flex min-h-screen bg-[#F1F5F9] overflow-hidden">
+    <div className="relative flex min-h-screen bg-[#dde4eb] overflow-hidden">
       
       {/* --- 1. THE "SHADE" LAYER (Mesh Gradients) --- */}
       {/* This creates the colorful background atmosphere from the image */}
@@ -46,7 +46,7 @@ const DashboardLayout = () => {
         </div>
 
         {/* Scrollable Area */}
-        <main className="flex-1 overflow-y-auto p-6 lg:p-10 custom-scrollbar relative z-10">
+        <main className="flex-1 overflow-y-auto p-6 lg:p-10 custom-scrollbar relative z-10 bg-gradient-to-br from-[#EEF4FF] via-[#F7FAFF] to-[#EAF2FF]">
           <div className="max-w-7xl mx-auto">
             
             {/* --- 4. THE FLOATING PANEL (POPUP EFFECT) --- */}

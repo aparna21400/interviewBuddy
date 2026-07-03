@@ -16,6 +16,31 @@ const Schedule = () => {
   const [successMsg, setSuccessMsg] = useState('');
   const { user } = useAuth();
 
+  const upcomingEvents = React.useMemo(() => {
+    if (!interviews?.length) return [];
+
+    const now = new Date();
+
+    return interviews
+      .filter((i) => i.status === "scheduled" && i.scheduled_time)
+      .map((i) => {
+        const dateObj = new Date(i.scheduled_time);
+
+        return {
+          id: i.id,
+          title: `Interview #${i.id}`,
+          date: dateObj.toLocaleDateString(),
+          time: dateObj.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          rawDate: dateObj,
+        };
+      })
+      .filter((i) => i.rawDate > now)
+      .sort((a, b) => a.rawDate - b.rawDate);
+  }, [interviews]);
+  
   const refetchInterviews = async () => {
     try {
       setLoading(true);
@@ -71,8 +96,8 @@ const Schedule = () => {
     activeTab === "All"
       ? interviews
       : activeTab === "Cancelled"
-      ? interviews.filter((int) => ['cancelled', 'rejected'].includes(int.status))
-      : interviews.filter((int) => int.status === activeTab.toLowerCase());
+        ? interviews.filter((int) => ['cancelled', 'rejected'].includes(int.status))
+        : interviews.filter((int) => int.status === activeTab.toLowerCase());
 
   const statusTabs = ["All", "Requested", "Scheduled", "Completed", "Cancelled"];
 
@@ -89,7 +114,7 @@ const Schedule = () => {
 
         <button
           onClick={refetchInterviews}
-          className="px-6 py-3 bg-[#2cc6b3] text-white font-bold rounded-2xl shadow-lg shadow-[#2cc6b3]/20 hover:scale-105 transition-all active:scale-95"
+          className="px-6 py-3 bg-[#2c62c6] text-white font-bold rounded-2xl shadow-lg shadow-[#2cc6b3]/20 hover:scale-105 transition-all active:scale-95"
         >
           Refresh
         </button>
@@ -112,11 +137,10 @@ const Schedule = () => {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap border ${
-                isActive
+              className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap border ${isActive
                   ? "bg-[#2cc6b3] text-white border-[#2cc6b3] shadow-lg shadow-[#2cc6b3]/20"
                   : "bg-white text-gray-400 border-gray-50 hover:bg-gray-50"
-              }`}
+                }`}
             >
               {tab}
             </button>
@@ -162,19 +186,18 @@ const Schedule = () => {
 
                   <div className="text-right">
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold ${
-                        interview.status === 'scheduled'
+                      className={`px-3 py-1 rounded-full text-xs font-bold ${interview.status === 'scheduled'
                           ? 'text-blue-500 bg-blue-50'
                           : interview.status === 'completed'
-                          ? 'text-green-500 bg-green-50'
-                          : interview.status === 'requested'
-                          ? 'text-amber-600 bg-amber-50'
-                          : interview.status === 'accepted'
-                          ? 'text-purple-500 bg-purple-50'
-                          : interview.status === 'rejected'
-                          ? 'text-red-500 bg-red-50'
-                          : 'text-gray-500 bg-gray-50'
-                      }`}
+                            ? 'text-green-500 bg-green-50'
+                            : interview.status === 'requested'
+                              ? 'text-amber-600 bg-amber-50'
+                              : interview.status === 'accepted'
+                                ? 'text-purple-500 bg-purple-50'
+                                : interview.status === 'rejected'
+                                  ? 'text-red-500 bg-red-50'
+                                  : 'text-gray-500 bg-gray-50'
+                        }`}
                     >
                       {interview.status}
                     </span>

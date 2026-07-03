@@ -43,7 +43,7 @@ const Credits = () => {
         </div>
         <button 
           onClick={() => setShowPurchaseModal(true)}
-          className="px-6 py-3 bg-[#2cc6b3] text-white font-bold rounded-2xl shadow-lg shadow-[#2cc6b3]/20 hover:scale-105 transition-all active:scale-95"
+          className="px-6 py-3 bg-[#2c5dc6] text-white font-bold rounded-2xl shadow-lg shadow-[#2cc6b3]/20 hover:scale-105 transition-all active:scale-95"
         >
           + Buy Credits
         </button>
@@ -51,7 +51,7 @@ const Credits = () => {
 
       {/* Main Balance Banner */}
       <div className="bg-white rounded-[32px] border border-gray-50 shadow-sm overflow-hidden">
-        <div className="bg-[#2cc6b3] p-10 text-white relative">
+        <div className="bg-[#2c6ac6] p-10 text-white relative">
           <div className="relative z-10">
             <p className="text-[11px] font-bold uppercase tracking-widest opacity-80 mb-2">Current Balance</p>
             <div className="flex items-baseline gap-2">
