@@ -22,12 +22,14 @@ const Topbar = () => {
   };
 
   return (
-    <header className="h-20 flex items-center justify-between px-8 sticky top-0 z-10">
+    <header className="h-20 flex items-center justify-between px-8 sticky top-0 z-10 bg-white/70
+backdrop-blur-xl
+border-b border-white/50">
       <div>
-        <h1 className="text-2xl font-bold text-gray-800">PeerInterview</h1>
-        <p className="text-sm text-gray-500">
+        <h1 className="text-2xl font-bold text-sky-800">PeerInterview</h1>
+        <h1 className="text-lg font-bold text-slate-800">
           Welcome back, {user?.displayName || user?.name || "User"}!
-        </p>
+        </h1>
       </div>
 
       <div className="flex items-center gap-6">

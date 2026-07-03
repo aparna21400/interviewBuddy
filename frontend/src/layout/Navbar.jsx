@@ -7,7 +7,7 @@ const Navbar = ({ onOpenAuth }) => {
         <div className="bg-sky-200 p-1.5 rounded-lg">
           <img src={logo} alt="Logo" className="h-8 w-auto object-contain" />
         </div>
-        <span className="text-xl font-bold tracking-tight text-sky-300">InterviewBuddy</span>
+        <span className="text-xl font-bold tracking-tight text-sky-300">PeerInterview</span>
       </div>
       <div className="flex items-center gap-6">
         <button
