@@ -1,157 +1,205 @@
-# Project Name: InterviewBuddy – Peer-to-Peer Interview Practice Platform  
-### 👥 Team ID: Team - 03  
+# InterviewBuddy – Peer-to-Peer Interview Practice Platform
+
+InterviewBuddy is a full-stack peer-to-peer mock interview platform designed to help students and developers improve their technical interview skills through structured practice sessions with other learners.
+
+The platform follows a credit-based model:
+
+**Conduct an interview → Earn credits → Use credits to get interviewed**
+
+It allows users to practice real interview scenarios, connect with peers, schedule mock interviews, and receive feedback to improve their technical and communication skills.
 
 ---
 
-## 🏢 Corporate Simulation Guidelines  
+## 🚀 Features
 
-**Approved by:** Prof. Anushrav Mudgal  
+## 🔐 Authentication System
 
-🎯 **Objective:**  
-To develop a production-grade peer-to-peer interview practice platform using **Agile methodology**, **GitHub Flow**, **clean architecture practices**, and **scalable system design**.
-
----
-
-## 🛠 Project Overview  
-
-InterviewBuddy is a peer-to-peer technical interview practice platform designed to help students improve interview skills through reciprocal mock interviews.
-
-The project is built following **real-world corporate development practices**.
-
-Instead of paying ₹2,000–₹5,000 per mock interview, students can practice for free by interviewing peers and earning credits.
-
-> 🎯 **Core Idea:**  
-> Give 1 interview → Earn 1 credit → Use it to get interviewed  
-
-The platform ensures fair exchange, structured feedback, smart matching, and skill improvement analytics.
+- User registration and login
+- Firebase OAuth authentication
+- JWT-based authentication
+- Protected routes for secure access
+- Session management
 
 ---
 
-## 🧩 Core Modules  
+## 👤 User Profile Management
 
-###  Authentication Module  
-- User Signup & Login  
-- FireBase OAuth login  
-- JWT-based authentication  
-- Protected routes for dashboard access  
-
----
-
-### 👤 User Profile Module  
-- Skills you can interview in  
-- Skills you want to practice  
-- Availability scheduling  
-- Credit balance tracking  
-- Rating and feedback history  
+- Manage interview skills
+- Select skills to practice
+- Set availability preferences
+- Track credit balance
+- View ratings and feedback history
 
 ---
 
-### 🤝 Smart Matching Module  
-- Reciprocal skill compatibility  
-- Availability overlap  
-- Experience level similarity  
-- Rating threshold (>3.5)  
+## 🤝 Smart Interview Matching
+
+Users are matched based on:
+
+- Skills compatibility
+- Interview requirements
+- Availability overlap
+- Experience level
+- User ratings
 
 ---
 
-### 📅 Scheduling Module  
-- Calendar integration  
-- Google Meet link generation  
-- Interview booking  
-- Email notifications  
+## 📅 Interview Scheduling
+
+- Schedule peer mock interviews
+- Manage availability
+- Google Calendar integration
+- Meeting link generation
+- Email notifications
 
 ---
 
-## 🛠 Project Management (The "Top View")  
+## ⭐ Feedback & Rating System
 
-### 🔧 Tech Stack  
-
-**Frontend:**  
-- React.js  
-- HTML, CSS  
-
-**Backend:**  
-- Node.js  
-- Express.js  
-
-**Database:**  
-- MySQL  
+- Post interview feedback
+- Rate interview experiences
+- Track performance improvement
+- Maintain interview history
 
 ---
 
-### 🧰 Tools & Platforms  
-- Git & GitHub – Version control and collaboration  
-- VS Code – Code editor  
-- Postman – API testing  
+# 🛠 Tech Stack
+
+## Frontend
+
+- React.js
+- HTML5
+- CSS3
+
+## Backend
+
+- Node.js
+- Express.js
+
+## Database
+
+- MySQL
+
+## Authentication & APIs
+
+- Firebase OAuth
+- JWT Authentication
+- Google Calendar API
+
+## Development Tools
+
+- Git & GitHub
+- VS Code
+- Postman
 
 ---
 
-## ✨ Features  
+# 🏗 System Architecture
 
-- Peer-to-peer mock interview system  
-- Credit-based economy  
-- Smart matching algorithm  
-- Interview scheduling system  
-- Feedback and rating system  
-- Secure authentication  
-- Real-time notifications  
+The application follows a full-stack architecture:
+React Frontend
+|
+|
+REST API Layer
+|
+|
+Node.js + Express Backend
+|
+|
+MySQL Database
 
----
 
-## 📈 Future Enhancements  
-
-- AI Interview Simulator  
-- Expert Interview Marketplace  
-- Mobile Applications (iOS & Android)  
-- Video recording and analysis  
-- Skill gap analytics  
-- Gamification (badges, leaderboards)  
-- College placement integrations  
+The frontend communicates with the backend through REST APIs. The backend handles authentication, business logic, interview workflows, scheduling, and database operations.
 
 ---
 
-## 👥 The Team  
+# 📂 Project Modules
+InterviewBuddy
+│
+├── Authentication Module
+│ ├── User Signup/Login
+│ ├── Firebase OAuth Integration
+│ └── JWT Authorization
+│
+├── User Profile Module
+│ ├── Skills Management
+│ ├── Availability Management
+│ ├── Credit Tracking
+│ └── Ratings & Feedback History
+│
+├── Interview Module
+│ ├── Smart Matching System
+│ ├── Interview Scheduling
+│ ├── Feedback System
+│ └── Interview History
+│
+└── Integration Module
+├── Google Calendar Integration
+└── Email Notifications
 
-| 👤 Role | 🧑 Name | 💻 GitHub Username | 🎯 Responsibility |
-|--------|--------|------------------|------------------|
-| **Team Lead / Scrum Master** | Gurpreet | @gurpreet | Sprint Planning, UI Decisions, Merge Approvals |
-| **Team Lead / Backend Developer** | Aparna | @aparna | Backend Architecture, API Design, Auth Flow |
-| **Frontend Developer** | Ananya | @ananya | UI Development & API Integration |
-| **Database Developer** | Ayush | @ayush | Database Schema, Data Modeling |
-| **Documentation & Presentation** | Divya | @divya | PPT, Architecture Diagrams |
-| **Documentation Support** | Ayaz | @ayaz | Module Documentation |
-
----
-
-## 📌 Conclusion  
-
-InterviewBuddy is designed to simplify and improve the interview preparation process by providing a structured platform for mock interviews, scheduling, and feedback.
-
-This project helped in understanding real-world concepts like authentication, API integration, database design, and full-stack development.
-
----
-
-## 📚 Learning Outcomes  
-
-- Building a full-stack application (Frontend + Backend)  
-- Implementing secure authentication using JWT  
-- Integrating third-party APIs (Google OAuth & Calendar)  
-- Designing scalable database structures  
-- Handling real-world user workflows  
-
----
-
-## 🤝 Acknowledgment  
-
-We would like to thank our mentors and faculty for their guidance and support throughout the development of this project.
-
----
 
 
 ---
 
-<div align="center">
+# ⚙️ Installation & Setup
 
-### 🚀 Built as a part of our academic project  
+## Clone Repository
 
-</div>
+```bash
+git clone <repository-url>
+
+Install Dependencies
+Frontend
+cd client
+npm install
+Backend
+cd server
+npm install
+
+🔐 Environment Variables
+
+Create a .env file inside the backend directory.
+
+Example:
+
+PORT=
+DATABASE_URL=
+JWT_SECRET=
+FIREBASE_CONFIG=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+
+▶️ Running the Application
+Start Backend
+npm run dev
+Start Frontend
+npm start
+
+Demo Url: https://drive.google.com/file/d/10uVHrQPB3jvYzw4_12sIZu9GqTnzT9Vx/view?usp=sharing
+
+🔮 Future Enhancements
+AI-powered interview simulator
+AI-generated interview feedback
+Video interview recording and analysis
+Skill gap analytics
+Mobile applications
+Gamification with badges and leaderboards
+Professional interviewer marketplace
+
+💡 Learning Outcomes
+
+This project provided practical experience in:
+
+Building a complete full-stack application
+Designing and consuming REST APIs
+Implementing authentication and authorization
+Designing relational database schemas
+Integrating third-party APIs
+Managing complex user workflows
+Following structured software development practices
+
+
+
+👩‍💻 Developer
+Aparna Mishra ( Backend Developer )
