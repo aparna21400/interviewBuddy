@@ -1,5 +1,5 @@
 import { auth } from './Firebase.js';
-const API_BASE_URL = import.meta.env.VITE_API_URL ||" http://localhost:5000/api" ;
+const API_BASE_URL = import.meta.env.VITE_API_URL ||"http://localhost:5000/api" ;
 
 class ApiClient {
   constructor(baseURL) {

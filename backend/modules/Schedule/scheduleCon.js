@@ -1,4 +1,4 @@
-import schedule from "../../Shared/services/schedule.js";
+import schedule from "./schedule.js";
 export const Schedule = async (req, res) => {
     try {
         await schedule();

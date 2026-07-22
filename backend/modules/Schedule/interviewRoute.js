@@ -12,10 +12,9 @@ const router = express.Router();
 
 router.use(verifyToken);
 // Request a new interview 
-router.post('/', requestInterview);
-
+router.post('/request', requestInterview);
 // Get all interviews for logged-in user
-router.get('/', getMyInterviews);
+router.get('/user', getMyInterviews);
 
 // Get a single interview by ID
 router.get('/:id', getInterviewById);

@@ -1,4 +1,4 @@
-import db from "../config/mysql.js";
+import db from "../../config/mysql.js";
 
 export const schedule = async () => {
     const [interviews] = await db.query(`
