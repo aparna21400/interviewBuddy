@@ -211,8 +211,7 @@ export const updateInterviewStatus = async (req, res) => {
       return res.status(403).json({ error: 'Only interviewer can accept/reject' });
     }
 
-    const interview = rows[0];
-
+    const interviewData = rows[0];
     if (interview.requester_id !== user_id && interview.interviewer_id !== user_id) {
       return res.status(403).json({ success: false, error: 'Not a participant in this interview' });
     }
@@ -242,7 +241,7 @@ export const updateInterviewStatus = async (req, res) => {
           new Date(Date.now() + 24 * 60 * 60 * 1000);
 
         finalMeetLink = `https://meet.google.com/mock-${id}`;
-        status = 'scheduled'; 
+        status = 'scheduled';
         scheduled_time = scheduledTime;
 
         if (users.length && users[0].google_calendar_connected === 1) {

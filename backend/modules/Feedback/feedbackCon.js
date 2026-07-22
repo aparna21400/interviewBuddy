@@ -20,7 +20,7 @@ export const submitFeedback = async (req, res) => {
         if (!rows.length) {
             return res.status(400).json({ success: false, error: 'Interview not found' });
         }
-        if (rows[0].status !== "compeleted") {
+        if (rows[0].status !== "completed") {
             return res.status(400).json({ success: false, error: "Interview is not Completed" });
 
         }

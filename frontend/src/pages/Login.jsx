@@ -1,5 +1,5 @@
 import React from 'react';
-import AuthModal from '../layout/AuthModal';
+import AuthModal from '../layout/AuthModal.jsx';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import ApiClient from "../components/lib/api.js";
@@ -38,6 +38,12 @@ const Login = () => {
       setLoading(false);
     }
   };
+  console.log("Login Render");
+console.log({
+  email,
+  password,
+  handleLogin,
+});
   return (
     <div className="min-h-screen ">
       {error && (
@@ -48,10 +54,11 @@ const Login = () => {
 
       <AuthModal
         isOpen={true}
-        onClose={() => navigate('/')}
+        closeModal={() => navigate("/")}
         type="login"
         email={email}
         password={password}
+        error={error}
         loading={loading}
         onEmailChange={(e) => setEmail(e.target.value)}
         onPasswordChange={(e) => setPassword(e.target.value)}
